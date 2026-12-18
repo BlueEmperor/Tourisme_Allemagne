@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guide Hagnau 2027 — Prototypes Visuels (3 Interfaces)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data.js"></script>
+  <style>
+    html { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .leaflet-container { font-family: inherit; background: #e8f1f5; }
+    .card-img-zoom img { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .card-img-zoom:hover img { transform: scale(1.05); }
+    .custom-pin {
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 9999px; border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(15,23,42,0.28);
+      font-size: 13px; transition: transform 0.15s ease;
+    }
+    .custom-pin.active-pin { transform: scale(1.35); z-index: 999 !important; box-shadow: 0 0 0 4px rgba(14,165,233,0.45), 0 6px 14px rgba(15,23,42,0.35); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-sky-200 selection:text-sky-950">
+
+  <!-- TOP PROTOTYPE SWITCHER -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-600 to-teal-600 text-white flex items-center justify-center font-bold shadow-sm text-sm">
+          HB
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-slate-900 text-sm sm:text-base tracking-tight">Guide Hagnau 2027</h1>
+            <span id="header-count-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+              37 fiches échantillons · 3 rendus
+            </span>
+            <a href="v2.html" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-white hover:bg-sky-700 transition">
+              ✨ Proto V2 unifié →
+            </a>
+          </div>
+          <p class="text-[11px] text-slate-500">Base : Hagnau am Bodensee · 1er fév → 31 juil 2027</p>
+        </div>
+      </div>
+
+      <!-- Switcher -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto no-scrollbar max-w-full" aria-label="Choix du prototype">
+        <button onclick="setView('atlas')" id="tab-atlas" class="proto-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5">
+          <span>🗺️</span><span>1 · Atlas & Carte</span>
+        </button>
+        <button onclick="setView('magazine')" id="tab-magazine" class="proto-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5">
+          <span>📅</span><span>2 · Magazine Saisonnier</span>
+        </button>
+        <button onclick="setView('cockpit')" id="tab-cockpit" class="proto-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5">
+          <span>🧭</span><span>3 · Cockpit Week-end</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="app" class="min-h-[calc(100vh-64px)]"></main>
+
+  <!-- UNIVERSAL EXPERIENCE MODAL -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto" onclick="if(event.target===this) closeModal()">
+    <div id="modal-content" class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 my-auto animate-fadeIn"></div>
+  </div>
+
+  <script>
+    const DATA = window.GUIDE_DATA;
+
+    const CATS = {
+      all: { label: "Tout", icon: "✨", color: "#0284c7", badge: "bg-slate-100 text-slate-700" },
+      rando: { label: "Rando", icon: "🥾", color: "#059669", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      ski: { label: "Ski", icon: "⛷️", color: "#2563eb", badge: "bg-blue-50 text-blue-700 border-blue-200" },
+      villes: { label: "Villes & Patrimoine", icon: "🏰", color: "#d97706", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+      eau: { label: "Thermes & Lac", icon: "♨️", color: "#0891b2", badge: "bg-cyan-50 text-cyan-700 border-cyan-200" },
+      auto: { label: "Auto & Cols", icon: "🏎️", color: "#dc2626", badge: "bg-rose-50 text-rose-700 border-rose-200" },
+      fetes: { label: "Fêtes", icon: "🎭", color: "#9333ea", badge: "bg-purple-50 text-purple-700 border-purple-200" },
+      fpv: { label: "FPV", icon: "🛸", color: "#4f46e5", badge: "bg-indigo-50 text-indigo-700 border-indigo-200" }
+    };
+
+    const FLAGS = { DE: "🇩🇪 DE", AT: "🇦🇹 AT", CH: "🇨🇭 CH" };
+    const MONTH_NAMES = ["F", "M", "A", "M", "J", "J"];
+    const MONTH_SHORT = ["Fév", "Mar", "Avr", "Mai", "Juin", "Juil"];
+    const MONTH_FULL = ["Février", "Mars", "Avril", "Mai", "Juin", "Juillet"];
+
+    let state = {
+      view: "atlas",
+      // Atlas filters
+      monthFilter: -1, // -1 = all, 0..5
+      maxDrive: 999,
+      catFilter: "all",
+      onlyRain: false,
+      onlyFreeVig: false,
+      hoveredId: null,
+      // Magazine state
+      magMonth: 3, // Mai par défaut (très parlant) ou via ?month=
+      // Cockpit state
+      cockpitIntent: "evening", // evening | mountain | rain | motor
+      simDest: "konstanz",
+      fpvChecks: [false, false, false, false, false]
+    };
+
+    let mapInstance = null;
+    let markerLayer = null;
+    let markersById = {};
+
+    function parseUrlParams() {
+      const p = new URLSearchParams(window.location.search);
+      const v = p.get("view");
+      if (v && ["atlas", "magazine", "cockpit"].includes(v)) state.view = v;
+      const m = p.get("month");
+      if (m !== null && !isNaN(parseInt(m, 10))) {
+        const mi = Math.max(0, Math.min(5, parseInt(m, 10)));
+        state.magMonth = mi;
+      }
+      const intent = p.get("intent");
+      if (intent && ["evening", "mountain", "rain", "motor"].includes(intent)) state.cockpitIntent = intent;
+      const modalId = p.get("modal");
+      if (modalId) {
+        setTimeout(() => openModal(modalId), 80);
+      }
+    }
+
+    function setView(v) {
+      state.view = v;
+      if (mapInstance) {
+        mapInstance.remove();
+        mapInstance = null;
+        markerLayer = null;
+        markersById = {};
+      }
+      render();
+    }
+
+    function imgFallback(el) {
+      el.onerror = null;
+      el.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs>
+          <rect width="800" height="500" fill="url(#g)"/>
+          <text x="50%" y="50%" fill="#ffffff" opacity="0.85" font-family="sans-serif" font-size="22" text-anchor="middle">Image en cours de téléchargement</text>
+        </svg>`
+      );
+    }
+
+    function vignetteBadgeHtml(p) {
+      if (p.vignetteType === "free") {
+        return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/90 text-white backdrop-blur-sm shadow-sm">${FLAGS[p.country]} · ${p.vignette}</span>`;
+      }
+      if (p.vignetteType === "warn") {
+        return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/95 text-white backdrop-blur-sm shadow-sm">${FLAGS[p.country]} · ${p.vignette}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/90 text-white backdrop-blur-sm shadow-sm">${FLAGS[p.country]} · ${p.vignette}</span>`;
+    }
+
+    function seasonDotsHtml(months, activeMonth = -1) {
+      return `<div class="flex items-center gap-1" title="Saisonnalité Fév → Juil">
+        ${months.map((st, idx) => {
+          let bg = "bg-slate-200 text-slate-400";
+          if (st === "top") bg = "bg-emerald-500 text-white";
+          else if (st === "ok") bg = "bg-amber-400 text-amber-950";
+          const ring = idx === activeMonth ? "ring-2 ring-sky-600 ring-offset-1" : "";
+          return `<span class="w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center ${bg} ${ring}">${MONTH_NAMES[idx]}</span>`;
+        }).join("")}
+      </div>`;
+    }
+
+    function renderCard(p, options = {}) {
+      const cat = CATS[p.cat];
+      const highlight = options.featured ? "sm:col-span-2" : "";
+      const imgHeight = options.featured ? "h-60 sm:h-72" : "h-44";
+      const isClosedInFilter = state.view === "atlas" && state.monthFilter >= 0 && p.months[state.monthFilter] === "closed";
+
+      return `
+        <article
+          onclick="openModal('${p.id}')"
+          onmouseenter="highlightPin('${p.id}', true)"
+          onmouseleave="highlightPin('${p.id}', false)"
+          class="group card-img-zoom cursor-pointer bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-sky-300 transition-all overflow-hidden flex flex-col ${highlight} ${isClosedInFilter ? 'opacity-60' : ''}"
+        >
+          <div class="relative ${imgHeight} bg-slate-200 overflow-hidden">
+            <img src="${p.image}" alt="${p.title}" onerror="imgFallback(this)" class="w-full h-full object-cover" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent"></div>
+
+            <!-- Top badges -->
+            <div class="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-950/75 text-white backdrop-blur-md shadow-sm">
+                🚗 ${p.driveLabel}
+              </span>
+              ${vignetteBadgeHtml(p)}
+            </div>
+
+            <!-- Bottom overlay -->
+            <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2">
+              <div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-white/90 text-slate-800 backdrop-blur-sm mb-1">
+                  ${cat.icon} ${cat.label}
+                  ${p.rain ? ' · 🌧️ Pluie OK' : ''}
+                </span>
+                <h3 class="text-white font-bold text-base sm:text-lg leading-snug drop-shadow-sm">${p.title}</h3>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex flex-wrap gap-1.5">
+                  ${p.metrics.slice(0, 3).map(m => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">${m}</span>`).join("")}
+                </div>
+                ${seasonDotsHtml(p.months, state.view === 'atlas' ? state.monthFilter : state.magMonth)}
+              </div>
+              <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed line-clamp-2">${p.hook}</p>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-emerald-700 font-medium truncate">💡 ${p.tip}</span>
+              <span class="shrink-0 text-sky-600 font-semibold group-hover:translate-x-0.5 transition-transform">Fiche →</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================
+    // PROTOTYPE 1 : ATLAS SPLIT-SCREEN + CARTE INTERACTIVE
+    // =========================================================
+    function getAtlasFilteredPlaces() {
+      return DATA.places.filter(p => {
+        if (state.catFilter !== "all" && p.cat !== state.catFilter) return false;
+        if (p.driveMin > state.maxDrive) return false;
+        if (state.onlyRain && !p.rain) return false;
+        if (state.onlyFreeVig && p.vignetteType !== "free") return false;
+        if (state.monthFilter >= 0 && p.months[state.monthFilter] === "closed") return false;
+        return true;
+      }).sort((a, b) => {
+        if (state.monthFilter >= 0) {
+          const score = v => v === "top" ? 0 : (v === "ok" ? 1 : 2);
+          const diff = score(a.months[state.monthFilter]) - score(b.months[state.monthFilter]);
+          if (diff !== 0) return diff;
+        }
+        return a.driveMin - b.driveMin;
+      });
+    }
+
+    function renderAtlas() {
+      const items = getAtlasFilteredPlaces();
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row">
+          <!-- LEFT COLUMN: FILTERS + PHOTO CARDS -->
+          <section class="w-full lg:w-[56%] p-4 sm:p-5 space-y-4">
+            <!-- Concept banner -->
+            <div class="bg-gradient-to-r from-sky-50 to-teal-50 border border-sky-200/80 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-sky-900 uppercase tracking-wider">Prototype 1 · Atlas & Carte Split-Screen</p>
+                <p class="text-xs text-slate-600">Idéal pour explorer autour de Hagnau par temps de route, mois d'ouverture et vignettes sans lire des tableaux.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl bg-white border border-sky-200 text-xs font-bold text-sky-800 shadow-xs">
+                ${items.length} / ${DATA.places.length} fiches visibles
+              </span>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
+              <!-- Row 1: Month & Drive time & Toggles -->
+              <div class="flex flex-wrap items-center gap-2 justify-between">
+                <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                  <button onclick="state.monthFilter=-1; renderAtlasListAndMap()" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.monthFilter===-1 ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">Tous mois</button>
+                  ${MONTH_SHORT.map((m, i) => `
+                    <button onclick="state.monthFilter=${i}; renderAtlasListAndMap()" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.monthFilter===i ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${m}</button>
+                  `).join("")}
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select onchange="state.maxDrive=Number(this.value); renderAtlasListAndMap()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700">
+                    <option value="999" ${state.maxDrive===999?'selected':''}>🚗 Tout trajet</option>
+                    <option value="25" ${state.maxDrive===25?'selected':''}>⚡ ≤ 25 min (Soirée)</option>
+                    <option value="60" ${state.maxDrive===60?'selected':''}>🚗 ≤ 1 h</option>
+                    <option value="120" ${state.maxDrive===120?'selected':''}>🏔️ ≤ 2 h</option>
+                  </select>
+                  <button onclick="state.onlyRain=!state.onlyRain; renderAtlasListAndMap()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${state.onlyRain ? 'bg-cyan-600 text-white border-cyan-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+                    🌧️ Pluie
+                  </button>
+                  <button onclick="state.onlyFreeVig=!state.onlyFreeVig; renderAtlasListAndMap()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${state.onlyFreeVig ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+                    🆓 0 € Vignette
+                  </button>
+                </div>
+              </div>
+
+              <!-- Row 2: Categories -->
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-slate-100">
+                ${Object.entries(CATS).map(([k, c]) => `
+                  <button onclick="state.catFilter='${k}'; renderAtlasListAndMap()" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition flex items-center gap-1 ${state.catFilter===k ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                    <span>${c.icon}</span><span>${c.label}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div id="atlas-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${items.length ? items.map(p => renderCard(p)).join("") : `
+                <div class="sm:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+                  <p class="text-sm font-semibold text-slate-700">Aucune fiche ne correspond à ces filtres.</p>
+                  <button onclick="state.monthFilter=-1;state.maxDrive=999;state.catFilter='all';state.onlyRain=false;state.onlyFreeVig=false;renderAtlas()" class="mt-3 px-4 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold">Réinitialiser</button>
+                </div>
+              `}
+            </div>
+          </section>
+
+          <!-- RIGHT COLUMN: STICKY MAP -->
+          <aside class="w-full lg:w-[44%] lg:sticky lg:top-[61px] h-[420px] lg:h-[calc(100vh-61px)] p-4 lg:pl-0">
+            <div class="relative w-full h-full rounded-2xl overflow-hidden border border-slate-200 shadow-md bg-sky-50">
+              <div id="map-container" class="w-full h-full z-10"></div>
+
+              <!-- Map floating legend -->
+              <div class="absolute bottom-3 left-3 right-3 z-[400] bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] shadow-sm pointer-events-auto">
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span class="font-bold text-slate-800 flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-900 inline-block"></span> Hagnau (Base)</span>
+                  <span class="text-slate-600">⭕ Rayons 15 / 40 / 80 km</span>
+                  <span class="text-sky-700 font-semibold">┈┈ ⛴️ Ferries</span>
+                </div>
+                <span class="text-slate-400">Survoler une fiche ou cliquer un point</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      `;
+      initMap(items);
+    }
+
+    function renderAtlasListAndMap() {
+      // Re-render full atlas cleanly while preserving Leaflet instance if possible, or re-init
+      renderAtlas();
+    }
+
+    function initMap(items) {
+      const container = document.getElementById("map-container");
+      if (!container) return;
+
+      if (typeof L === "undefined") {
+        renderSvgRadarFallback(container, items);
+        return;
+      }
+
+      mapInstance = L.map("map-container", { zoomControl: true }).setView([47.55, 9.45], 9);
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => { if (mapInstance) mapInstance.invalidateSize(); }).observe(container);
+      }
+      setTimeout(() => { if (mapInstance) mapInstance.invalidateSize(); }, 300);
+
+      const esriTopo = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 18
+      }).addTo(mapInstance);
+
+      const osmHot = L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors, HOT",
+        maxZoom: 19
+      });
+
+      const openTopo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap, SRTM | OpenTopoMap",
+        maxZoom: 17
+      });
+
+      L.control.layers({
+        "Relief & Lac (Esri Topo)": esriTopo,
+        "Plan clair (OSM HOT)": osmHot,
+        "Topo Alpin (OpenTopoMap)": openTopo
+      }, null, { position: "topright", collapsed: true }).addTo(mapInstance);
+
+      // Base Hagnau + concentric circles
+      [15000, 40000, 80000].forEach((r, idx) => {
+        L.circle([DATA.base.lat, DATA.base.lng], {
+          radius: r,
+          color: "#0284c7",
+          weight: 1,
+          dashArray: "4 6",
+          fillOpacity: idx === 0 ? 0.04 : 0.015
+        }).addTo(mapInstance);
+      });
+
+      const baseIcon = L.divIcon({
+        className: "",
+        html: `<div class="w-8 h-8 rounded-full bg-slate-900 text-white border-2 border-white shadow-lg flex items-center justify-center text-sm font-bold">🏠</div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+      });
+      L.marker([DATA.base.lat, DATA.base.lng], { icon: baseIcon, zIndexOffset: 1000 })
+        .addTo(mapInstance)
+        .bindPopup(`<b>${DATA.base.name}</b><br/><span style="font-size:12px;color:#475569">${DATA.base.subtitle}</span>`);
+
+      // Ferry routes
+      DATA.ferries.forEach(f => {
+        L.polyline(f.coords, { color: "#0284c7", weight: 3, dashArray: "6 6", opacity: 0.85 })
+          .addTo(mapInstance)
+          .bindPopup(`<b>⛴️ ${f.name}</b><br/><span style="font-size:12px">${f.freq}<br/>${f.price}</span>`);
+      });
+
+      markerLayer = L.layerGroup().addTo(mapInstance);
+      markersById = {};
+
+      items.forEach(p => {
+        const c = CATS[p.cat];
+        const icon = L.divIcon({
+          className: "",
+          html: `<div id="pin-${p.id}" class="custom-pin w-7 h-7" style="background:${c.color};color:#fff;">${c.icon}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        const m = L.marker([p.lat, p.lng], { icon })
+          .addTo(markerLayer)
+          .bindPopup(`
+            <div style="width:210px;font-family:inherit;">
+              <img src="${p.image}" onerror="this.style.display='none'" style="width:100%;height:96px;object-fit:cover;border-radius:8px;margin-bottom:6px;" />
+              <div style="font-weight:700;font-size:13px;color:#0f172a;margin-bottom:2px;">${p.title}</div>
+              <div style="font-size:11px;color:#475569;margin-bottom:6px;">🚗 ${p.driveLabel} · ${FLAGS[p.country]} · ${p.vignette}</div>
+              <button onclick="openModal('${p.id}')" style="width:100%;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:11px;font-weight:600;cursor:pointer;">Ouvrir la fiche →</button>
+            </div>
+          `);
+        markersById[p.id] = m;
+      });
+    }
+
+    function highlightPin(id, on) {
+      const el = document.getElementById(`pin-${id}`);
+      if (el) el.classList.toggle("active-pin", on);
+    }
+
+    function renderSvgRadarFallback(container, items) {
+      const minLat = 46.9, maxLat = 48.2, minLng = 8.4, maxLng = 10.6;
+      const project = (lat, lng) => {
+        const x = ((lng - minLng) / (maxLng - minLng)) * 600;
+        const y = 500 - ((lat - minLat) / (maxLat - minLat)) * 500;
+        return [x, y];
+      };
+      const [bx, by] = project(DATA.base.lat, DATA.base.lng);
+      container.innerHTML = `
+        <svg viewBox="0 0 600 500" class="w-full h-full bg-gradient-to-br from-sky-100 to-teal-50">
+          <circle cx="${bx}" cy="${by}" r="55" fill="none" stroke="#0284c7" stroke-dasharray="4 4" opacity="0.4"/>
+          <circle cx="${bx}" cy="${by}" r="140" fill="none" stroke="#0284c7" stroke-dasharray="4 4" opacity="0.35"/>
+          <circle cx="${bx}" cy="${by}" r="240" fill="none" stroke="#0284c7" stroke-dasharray="4 4" opacity="0.25"/>
+          <circle cx="${bx}" cy="${by}" r="7" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+          ${items.map(p => {
+            const [x, y] = project(p.lat, p.lng);
+            return `<g class="cursor-pointer" onclick="openModal('${p.id}')">
+              <circle cx="${x}" cy="${y}" r="8" fill="${CATS[p.cat].color}" stroke="#fff" stroke-width="2"/>
+            </g>`;
+          }).join("")}
+        </svg>
+      `;
+    }
+
+    // =========================================================
+    // PROTOTYPE 2 : MAGAZINE SAISONNIER (FEVRIER -> JUILLET)
+    // =========================================================
+    function renderMagazine() {
+      const m = DATA.monthsMeta[state.magMonth];
+      const topPlaces = DATA.places.filter(p => p.months[state.magMonth] === "top");
+      const okPlaces = DATA.places.filter(p => p.months[state.magMonth] === "ok");
+      const closedCount = DATA.places.filter(p => p.months[state.magMonth] === "closed").length;
+
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+          <!-- Concept header -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-teal-700 uppercase tracking-wider">Prototype 2 · Magazine Saisonnier (Fév → Juil 2027)</p>
+              <p class="text-xs text-slate-600">Le guide se réorganise selon le mois où vous êtes sur place : zéro info obsolète, tout est aligné sur la météo et les réouvertures.</p>
+            </div>
+            <span class="text-xs text-slate-500 bg-white border border-slate-200 px-3 py-1 rounded-full">
+              ${topPlaces.length} incontournables · ${okPlaces.length} possibles · ${closedCount} fermés/hors saison
+            </span>
+          </div>
+
+          <!-- Month Timeline Ribbon -->
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+            ${DATA.monthsMeta.map((mo, idx) => {
+              const active = idx === state.magMonth;
+              return `
+                <button onclick="state.magMonth=${idx}; renderMagazine()" class="text-left p-3 rounded-2xl border transition-all ${active ? 'bg-slate-900 text-white border-slate-900 shadow-lg scale-[1.02]' : 'bg-white text-slate-700 border-slate-200 hover:border-sky-300 hover:bg-sky-50/40'}">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold">${mo.name.split(" ")[0]}</span>
+                    <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md ${active ? 'bg-sky-500/30 text-sky-200' : 'bg-sky-50 text-sky-700'}">🌊 ${mo.waterTemp}</span>
+                  </div>
+                  <p class="text-[11px] mt-1 line-clamp-1 ${active ? 'text-slate-300' : 'text-slate-500'}">${mo.theme}</p>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <!-- Editorial Hero -->
+          <div class="relative rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-slate-900">
+            <img src="${m.heroImage}" alt="${m.name}" onerror="imgFallback(this)" class="w-full h-72 sm:h-96 object-cover opacity-80" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent"></div>
+            <div class="absolute bottom-0 inset-x-0 p-6 sm:p-8 text-white">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold border border-white/20 mb-3">
+                <span>📅 Édition ${m.name}</span>
+                <span>·</span>
+                <span>🌊 Lac à ${m.waterTemp}</span>
+              </div>
+              <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">${m.theme}</h2>
+              <p class="mt-2 text-sm sm:text-base text-slate-200 max-w-3xl leading-relaxed">${m.summary}</p>
+            </div>
+          </div>
+
+          <!-- 3 Weather / Vigilance Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${m.cards.map(c => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">${c.icon}</div>
+                <div>
+                  <h3 class="font-bold text-sm text-slate-900">${c.title}</h3>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">${c.desc}</p>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Ready-to-go Itinerary for the month -->
+          <div class="bg-gradient-to-r from-slate-900 to-sky-950 rounded-3xl p-5 sm:p-6 text-white shadow-md">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h3 class="font-bold text-base sm:text-lg flex items-center gap-2"><span>✨</span><span>${m.itinerary.title}</span></h3>
+              <span class="text-[11px] uppercase tracking-wider font-bold text-sky-300">Itinéraire clé-en-main</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${m.itinerary.steps.map((s, idx) => `
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">${idx + 1}. ${s.time}</div>
+                  <div class="font-bold text-sm mt-1">${s.place}</div>
+                  <p class="text-xs text-slate-200 mt-1 leading-relaxed">${s.detail}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Top Picks Grid (Asymmetric Magazine) -->
+          <section class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">🔥 Les incontournables en ${m.name}</h3>
+              <span class="text-xs text-slate-500">Classés par pertinence saisonnière</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${topPlaces.map((p, idx) => renderCard(p, { featured: idx === 0 && topPlaces.length > 2 })).join("")}
+            </div>
+          </section>
+
+          ${okPlaces.length ? `
+          <section class="space-y-3 pt-4 border-t border-slate-200">
+            <h3 class="text-base font-bold text-slate-700">👍 Aussi faisable ce mois-ci</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${okPlaces.slice(0, 8).map(p => `
+                <div onclick="openModal('${p.id}')" class="cursor-pointer bg-white rounded-xl border border-slate-200 p-2.5 hover:border-sky-300 hover:shadow-md transition flex items-center gap-3">
+                  <img src="${p.image}" alt="${p.title}" onerror="imgFallback(this)" class="w-16 h-16 rounded-lg object-cover shrink-0 bg-slate-200" />
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-slate-500">${CATS[p.cat].icon} ${p.driveLabel}</div>
+                    <div class="font-bold text-xs text-slate-900 truncate">${p.title}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${p.status}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // PROTOTYPE 3 : COCKPIT WEEK-END (BENTO INTENTIONS & OUTILS)
+    // =========================================================
+    const INTENTS = [
+      { id: "evening", title: "Soirée après le stage", sub: "≤ 25 min de Hagnau", img: "images/burg-meersburg-neues-schloss.jpg", filter: p => p.afterwork || p.driveMin <= 25 },
+      { id: "mountain", title: "Grand Air : Sommets & Ski", sub: "Rando, gorges & pistes", img: "images/seealpsee.jpg", filter: p => p.cat === "rando" || p.cat === "ski" },
+      { id: "rain", title: "Il pleut / Détente", sub: "Thermes, musées & indoor", img: "images/meersburg-therme.jpg", filter: p => p.rain || p.cat === "eau" },
+      { id: "motor", title: "Auto, Cols & FPV", sub: "Salons, cols & spots", img: "images/autobau-vatertag-autobau-erlebniswelt-romanshorn-ch.jpg", filter: p => p.cat === "auto" || p.cat === "fpv" }
+    ];
+
+    const SIM_DESTS = {
+      konstanz: {
+        label: "Konstanz / Île de Mainau",
+        best: "⛴️ Ferry Meersburg ↔ Konstanz (ou à pied)",
+        timeFerry: "~35–55 min (13,20 € voiture · 4,30 € piéton)",
+        timeRoad: "~1h05 par Überlingen (~65 km)",
+        vignette: "0 € — Allemagne uniquement",
+        vigClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        advice: "Le samedi, garer côté Meersburg et traverser en piéton + SeeBus-Ticket. Regarder les webcams Stadtwerke avant !"
+      },
+      stein: {
+        label: "Stein am Rhein / Chutes du Rhin",
+        best: "⛴️ Ferry Meersburg + Route cantonale 13",
+        timeFerry: "~1h05 via Kreuzlingen (rive sud)",
+        timeRoad: "~1h15 via Singen (A81/A4)",
+        vignette: "0 € si Route 13 (sinon e-vignette CH 40 CHF sur A4/A7)",
+        vigClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        advice: "Faire une boucle : aller par le ferry + route 13 au bord de l'Untersee (sans autoroute), retour par la route. Pièce d'identité obligatoire."
+      },
+      bregenz: {
+        label: "Bregenz / Bödele / Damüls-Mellau",
+        best: "🚗 Autoroute A14 jusqu'à Hohenems (exemptée !)",
+        timeFerry: "50 min (Bregenz) → 1h30 (Mellau)",
+        timeRoad: "Pfändertunnel inclus gratuitement !",
+        vignette: "0 € — Tronçon A14 Hörbranz–Hohenems gratuit",
+        vigClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        advice: "Sortir à Dornbirn-Nord pour le Bregenzerwald. Contrôle automatique juste après Hohenems vers Feldkirch."
+      },
+      montafon: {
+        label: "Montafon / Lünersee / Ski Arlberg",
+        best: "🚗 A14 au-delà de Hohenems (ou col Hochtannberg pour Warth)",
+        timeFerry: "1h35 – 2h05 selon station",
+        timeRoad: "Arlbergtunnel : +13 € l'aller (si St. Anton)",
+        vignette: "🇦🇹 Vignette AT obligatoire (1j 9,80 € · 10j 13 € · an 108,90 €)",
+        vigClass: "bg-rose-50 text-rose-800 border-rose-200",
+        advice: "PIÈGE 2027 : 100 % numérique. L'annuelle achetée en ligne n'est valable qu'à J+18 ! Pour un trajet immédiat : acheter 1j/10j ou en point de vente ADAC/frontière."
+      },
+      stgallen: {
+        label: "St. Gallen / Appenzell / Alpstein",
+        best: "🚗 Par Bregenz–Lustenau (ou ⛴️ Ferry FN–Romanshorn)",
+        timeFerry: "~45 min traversée (30 € voiture) + 30 min",
+        timeRoad: "~1h15 via routes secondaires sans autoroute",
+        vignette: "0 € hors autoroute (ou 40 CHF si A1 St. Gallen)",
+        vigClass: "bg-amber-50 text-amber-800 border-amber-200",
+        advice: "En hiver (jusqu'au 14/03), le ferry FN–Romanshorn ne prend les voitures que toutes les 2h. Si vous prenez l'A1 une seule fois, achetez l'e-vignette sur via.admin.ch (attention aux faux sites)."
+      },
+      stuttgart: {
+        label: "Stuttgart (Retro Classics / Porsche / Mercedes)",
+        best: "🚗 Autoroute A81 (tronçons sans limitation) + P+R / Vignette verte",
+        timeFerry: "~2h00 porte-à-porte",
+        timeRoad: "Pas de péage en Allemagne",
+        vignette: "⚠️ Umweltplakette verte OBLIGATOIRE (15–20 € TÜV)",
+        vigClass: "bg-amber-50 text-amber-800 border-amber-200",
+        advice: "Le Crit'Air français n'est PAS reconnu (~100 € d'amende). Commander la pastille verte avant (TÜV/DEKRA). Interdiction diesels Euro 4/5."
+      }
+    };
+
+    function renderCockpit() {
+      const activeIntent = INTENTS.find(i => i.id === state.cockpitIntent);
+      const allIntentPlaces = DATA.places.filter(activeIntent.filter);
+      const intentPlaces = allIntentPlaces.slice(0, 3);
+      const sim = SIM_DESTS[state.simDest];
+      const fpvItems = [
+        "Numéro e-ID AlphaTango collé sur chaque quad (et whoop < 250g avec caméra)",
+        "Certificat A1/A3 (PDF hors ligne sur téléphone)",
+        "Attestation RC aérienne internationale couvrant DE + AT + CH (FFAM ou DMFV)",
+        "Test Kenntnisnachweis DMFV passé en ligne (en français) → FPV < 30 m sans spotter",
+        "App dipul.de vérifiée à chaque spot (attention B31 = 100 m & CTR à 3 km à l'est)"
+      ];
+
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-6">
+          <!-- Concept banner -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-indigo-700 uppercase tracking-wider">Prototype 3 · Cockpit Week-end (Par Intention + Outils Visuels)</p>
+              <p class="text-xs text-slate-600">Remplace les longs chapitres texte (Logistique, FPV, Alertes) par des décideurs visuels interactifs + accès direct par envie.</p>
+            </div>
+          </div>
+
+          <!-- SECTION 1: 4 INTENT PHOTO TILES -->
+          <section class="space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">1. J'ai envie de quoi aujourd'hui ?</h2>
+              <span class="text-xs text-slate-500">Top 3 sur ${allIntentPlaces.length} idées · <button onclick="state.view='atlas'; render()" class="text-sky-600 font-semibold hover:underline">Tout voir dans l'Atlas →</button></span>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              ${INTENTS.map(it => {
+                const active = it.id === state.cockpitIntent;
+                return `
+                  <button onclick="state.cockpitIntent='${it.id}'; renderCockpit()" class="relative h-28 sm:h-36 rounded-2xl overflow-hidden text-left group transition-all ${active ? 'ring-4 ring-sky-500 shadow-xl scale-[1.01]' : 'opacity-85 hover:opacity-100 border border-slate-200'}">
+                    <img src="${it.img}" alt="${it.title}" onerror="imgFallback(this)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent"></div>
+                    <div class="absolute bottom-3 left-3.5 right-3.5 text-white">
+                      <div class="font-extrabold text-sm sm:text-base leading-tight">${it.title}</div>
+                      <div class="text-[11px] text-sky-200 font-medium mt-0.5">${it.sub}</div>
+                    </div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <!-- Selected intent visual cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
+              ${intentPlaces.map(p => renderCard(p)).join("")}
+            </div>
+          </section>
+
+          <!-- SECTION 2: BENTO OF 3 VISUAL TOOLS (LOGISTICS + FPV + ALERTS) -->
+          <section class="space-y-3 pt-2">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">2. Mes outils terrain (Zéro tableau complexe)</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+              <!-- TOOL A: FERRY & VIGNETTE SIMULATOR (5 cols) -->
+              <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">🛣️ Simulateur Ferry & Vignettes</span>
+                    <span class="text-[11px] text-slate-400">Depuis Hagnau</span>
+                  </div>
+                  <select onchange="state.simDest=this.value; renderCockpit()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    ${Object.entries(SIM_DESTS).map(([k, v]) => `<option value="${k}" ${state.simDest===k?'selected':''}>📍 ${v.label}</option>`).join("")}
+                  </select>
+
+                  <div class="rounded-2xl border p-3.5 ${sim.vigClass}">
+                    <div class="text-[11px] font-bold uppercase tracking-wider opacity-80">Péage / Vignette requise</div>
+                    <div class="text-sm font-extrabold mt-0.5">${sim.vignette}</div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                      <div class="font-bold text-slate-500">Option conseillée</div>
+                      <div class="font-bold text-slate-900 mt-1">${sim.best}</div>
+                      <div class="text-slate-600 mt-0.5">${sim.timeFerry}</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                      <div class="font-bold text-slate-500">Alternative / Info</div>
+                      <div class="text-slate-800 font-medium mt-1">${sim.timeRoad}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-sky-50/70 border border-sky-200/70 rounded-xl p-3 text-xs text-sky-950 leading-relaxed">
+                  <strong>💡 Réflexe Hagnau :</strong> ${sim.advice}
+                </div>
+              </div>
+
+              <!-- TOOL B: FPV RADAR & CHECKLIST (4 cols) -->
+              <div class="lg:col-span-4 bg-slate-900 text-white rounded-3xl p-5 shadow-sm flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">🛸 Radar FPV & Régime DMFV</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">dipul 12/2026</span>
+                  </div>
+
+                  <!-- Visual zone diagram -->
+                  <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+                    <div class="bg-emerald-500/15 border border-emerald-400/30 rounded-xl p-2">
+                      <div class="font-bold text-emerald-300">Markdorf (4 km)</div>
+                      <div class="text-slate-300 mt-0.5">Club DMFV · 0 contrainte A3</div>
+                    </div>
+                    <div class="bg-amber-500/15 border border-amber-400/30 rounded-xl p-2">
+                      <div class="font-bold text-amber-300">Hagnau (Base)</div>
+                      <div class="text-slate-300 mt-0.5">Hors CTR · B31 100m</div>
+                    </div>
+                    <div class="bg-rose-500/15 border border-rose-400/30 rounded-xl p-2">
+                      <div class="font-bold text-rose-300">Est (+3 km)</div>
+                      <div class="text-slate-300 mt-0.5">CTR EDNY + NSG rive</div>
+                    </div>
+                  </div>
+
+                  <div class="text-xs text-slate-300 bg-white/5 rounded-xl p-2.5 border border-white/10">
+                    ⚡ <strong>Clé DMFV :</strong> avec licence FFAM + test en ligne, volez en FPV <strong>sans spotter sous 30 m</strong> !
+                  </div>
+
+                  <!-- Interactive checklist -->
+                  <div class="space-y-1.5">
+                    ${fpvItems.map((txt, idx) => `
+                      <label class="flex items-start gap-2 text-[11px] cursor-pointer text-slate-200 hover:text-white">
+                        <input type="checkbox" ${state.fpvChecks[idx] ? 'checked' : ''} onchange="state.fpvChecks[${idx}]=this.checked" class="mt-0.5 accent-indigo-400 rounded" />
+                        <span class="${state.fpvChecks[idx] ? 'line-through text-slate-400' : ''}">${txt}</span>
+                      </label>
+                    `).join("")}
+                  </div>
+                </div>
+              </div>
+
+              <!-- TOOL C: URGENT ALERTS & BOOKINGS (3 cols) -->
+              <div class="lg:col-span-3 bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-rose-700">🚨 Alertes & Réservations</div>
+                <div class="space-y-2.5">
+                  ${DATA.urgentAlerts.map(a => {
+                    const colors = a.level === "red"
+                      ? "bg-rose-50 border-rose-200 text-rose-950"
+                      : a.level === "amber"
+                      ? "bg-amber-50 border-amber-200 text-amber-950"
+                      : "bg-emerald-50 border-emerald-200 text-emerald-950";
+                    return `
+                      <div class="rounded-xl border p-2.5 ${colors}">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-75">${a.badge}</div>
+                        <div class="font-bold text-xs mt-0.5">${a.title}</div>
+                        <div class="text-[11px] opacity-85 mt-0.5 leading-snug">${a.detail}</div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // UNIVERSAL EXPERIENCE MODAL
+    // =========================================================
+    function openModal(id) {
+      const p = DATA.places.find(x => x.id === id);
+      if (!p) return;
+      const cat = CATS[p.cat];
+      const modal = document.getElementById("modal-content");
+      modal.innerHTML = `
+        <div class="relative h-60 sm:h-72 bg-slate-200">
+          <img src="${p.image}" alt="${p.title}" onerror="imgFallback(this)" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent"></div>
+          <button onclick="closeModal()" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-slate-950/70 text-white hover:bg-slate-900 flex items-center justify-center font-bold backdrop-blur-md">✕</button>
+          <div class="absolute top-3.5 left-3.5 flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-950/75 text-white backdrop-blur-md">🚗 ${p.driveLabel}</span>
+            ${vignetteBadgeHtml(p)}
+          </div>
+          <div class="absolute bottom-4 left-5 right-5 text-white">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-300 mb-1">${cat.icon} ${cat.label} · ${p.status}</div>
+            <h2 class="text-xl sm:text-2xl font-extrabold leading-tight">${p.title}</h2>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-5">
+          <!-- Key metrics -->
+          <div class="flex flex-wrap gap-2">
+            ${p.metrics.map(m => `<span class="px-3 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold">${m}</span>`).join("")}
+          </div>
+
+          <p class="text-sm text-slate-700 leading-relaxed">${p.hook}</p>
+
+          <!-- 6-Month Timeline -->
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Calendrier optimal (Février → Juillet 2027)</div>
+            <div class="grid grid-cols-6 gap-1.5">
+              ${p.months.map((st, idx) => {
+                let cls = "bg-slate-200/70 text-slate-400";
+                let label = "Fermé / Éviter";
+                if (st === "top") { cls = "bg-emerald-500 text-white font-bold"; label = "Idéal"; }
+                else if (st === "ok") { cls = "bg-amber-300 text-amber-950 font-semibold"; label = "Possible"; }
+                return `
+                  <div class="rounded-xl p-2 text-center ${cls}">
+                    <div class="text-xs font-bold">${MONTH_SHORT[idx]}</div>
+                    <div class="text-[10px] opacity-90">${label}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- Tip & Trap -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+              <div class="text-xs font-extrabold text-emerald-800 uppercase tracking-wider mb-1">💡 Astuce locale & Parking</div>
+              <p class="text-xs sm:text-[13px] text-emerald-950 leading-relaxed">${p.tip}</p>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+              <div class="text-xs font-extrabold text-amber-800 uppercase tracking-wider mb-1">⚠️ Piège à éviter & Statut</div>
+              <p class="text-xs sm:text-[13px] text-amber-950 leading-relaxed">${p.trap}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span class="text-xs text-slate-500">Coordonnées : ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</span>
+            <a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition">
+              Ouvrir dans Google Maps ↗
+            </a>
+          </div>
+        </div>
+      `;
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.add("hidden");
+    }
+
+    function updateTabsUI() {
+      ["atlas", "magazine", "cockpit"].forEach(v => {
+        const btn = document.getElementById("tab-" + v);
+        if (!btn) return;
+        if (v === state.view) {
+          btn.className = "proto-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-xs";
+        } else {
+          btn.className = "proto-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+        }
+      });
+    }
+
+    function render() {
+      const badge = document.getElementById("header-count-badge");
+      if (badge) badge.textContent = `${DATA.places.length} fiches échantillons · 3 rendus`;
+      updateTabsUI();
+      if (state.view === "atlas") renderAtlas();
+      else if (state.view === "magazine") renderMagazine();
+      else renderCockpit();
+    }
+
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+    parseUrlParams();
+    render();
+  </script>
+</body>
+</html>

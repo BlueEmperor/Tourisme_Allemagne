@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hagnau 2027 — Guide Lac de Constance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="fiches.js"></script>
+  <style>
+    :root { --hdr: 56px; }
+    html { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fiche p { margin: .4rem 0 } .fiche ul, .fiche ol { list-style: disc; padding-left: 1.2rem } .fiche a { color: #0369a1; text-decoration: underline }
+    .fiche summary { font-weight: 700; margin-top: .6rem } .fiche table { font-size: 12px } .fiche td, .fiche th { border: 1px solid #e2e8f0; padding: 4px } .fiche .tablewrap { overflow-x: auto }
+    .fiche .chips { display: flex; flex-wrap: wrap; gap: 4px } .fiche .chip { background: #f1f5f9; border-radius: 6px; padding: 2px 8px; font-size: 12px } .fiche .chip-k { color: #64748b }
+    .leaflet-container { font-family: inherit; background: #e8f1f5; }
+    .card-zoom img { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .card-zoom:hover img { transform: scale(1.03); }
+    .v2-pin {
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 9999px; border: 2px solid #fff;
+      box-shadow: 0 3px 10px rgba(15,23,42,0.26);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .v2-pin.tier3-pin { border-color: #fcd34d; box-shadow: 0 0 0 2px rgba(217,119,6,0.45), 0 4px 12px rgba(15,23,42,0.3); }
+    .v2-pin.active-pin { transform: scale(1.36); z-index: 999 !important; box-shadow: 0 0 0 5px rgba(2,132,199,0.38), 0 8px 18px rgba(15,23,42,0.38); }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased selection:bg-sky-100 selection:text-sky-900">
+
+  <!-- COMPACT HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-[1520px] mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="resetHome()" class="font-extrabold text-sm sm:text-base text-slate-900 tracking-tight hover:text-sky-700 transition whitespace-nowrap">
+          Hagnau 2027
+        </button>
+
+        <nav class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" aria-label="Navigation principale">
+          <button id="nav-explore" onclick="setMode('explore')" class="px-2.5 py-1 rounded-md text-xs font-semibold transition">Explorer</button>
+          <button id="nav-saved" onclick="setMode('saved')" class="px-2.5 py-1 rounded-md text-xs font-semibold transition whitespace-nowrap">Mes lieux</button>
+          <button id="nav-guide" onclick="setMode('guide')" class="px-2.5 py-1 rounded-md text-xs font-semibold transition">Guide</button>
+        </nav>
+      </div>
+
+      <!-- Explore controls (inline, 1 compact row on desktop, wraps cleanly on narrow mobile) -->
+      <div id="explore-controls" class="flex items-center gap-1.5 flex-1 justify-end min-w-[240px]">
+        <select id="month-select" onchange="setMonth(parseInt(this.value, 10))" aria-label="Mois" class="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+
+        <div class="relative flex-1 max-w-[200px]">
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" type="search" oninput="state.query=this.value; updateGridAndMap()" placeholder="Rechercher…" class="w-full h-8 pl-8 pr-2.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div class="relative">
+          <button id="btn-filters" onclick="toggleFiltersPanel(event)" class="h-8 px-2.5 rounded-lg border text-xs font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            <span id="filters-btn-label">Filtres</span>
+          </button>
+
+          <!-- ON-DEMAND FILTERS PANEL -->
+          <div id="filters-panel" class="hidden fixed sm:absolute right-3 sm:right-0 left-3 sm:left-auto top-[var(--hdr)] sm:top-10 z-50 sm:w-80 bg-white rounded-2xl border border-slate-200 shadow-xl p-4 space-y-4"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN SPLIT-SCREEN WORKSPACE (Explorer + Mes lieux) -->
+  <div id="split-workspace" class="max-w-[1520px] mx-auto flex flex-col lg:flex-row relative">
+    <main id="left-pane" class="w-full lg:w-[55%] min-h-[calc(100vh-var(--hdr))] bg-white border-r border-slate-200">
+      <div id="list-view" class="p-4 sm:p-5 space-y-4">
+        <div id="saved-subtabs" class="hidden"></div>
+        <div id="magazine-slot"></div>
+        <div id="toolbar-slot"></div>
+        <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5"></div>
+      </div>
+      <div id="drawer-view" class="hidden"></div>
+    </main>
+
+    <!-- STICKY INTERACTIVE MAP -->
+    <aside id="map-pane" class="hidden lg:block w-full lg:w-[45%] lg:sticky lg:top-[var(--hdr)] h-[calc(100vh-var(--hdr))] bg-sky-50 relative">
+      <div id="map-container" class="w-full h-full z-10"></div>
+
+      <!-- Top Map Controls -->
+      <div class="absolute top-3 left-3 right-14 z-[400] flex flex-wrap items-center gap-1.5 pointer-events-none">
+        <label class="pointer-events-auto cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm text-[11px] font-semibold text-slate-800 hover:bg-white">
+          <input id="chk-mapbounds" type="checkbox" onchange="state.filterByBounds=this.checked; updateGridAndMap()" class="accent-sky-600 rounded" />
+          <span>Filtrer sur la zone</span>
+        </label>
+        <button id="btn-loops" onclick="toggleLoops()" class="pointer-events-auto px-2.5 py-1.5 rounded-lg border shadow-sm text-[11px] font-semibold transition backdrop-blur-md">
+          <span id="loops-label">Boucles auto</span>
+        </button>
+        <button id="btn-fpv" onclick="toggleFpvZones()" class="pointer-events-auto px-2.5 py-1.5 rounded-lg border shadow-sm text-[11px] font-semibold transition backdrop-blur-md">
+          Zones FPV
+        </button>
+      </div>
+
+      <!-- Roadtrips Floating Legend -->
+      <div id="loops-legend" class="hidden absolute bottom-14 left-3 right-3 z-[400] bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-2.5 shadow-md text-[11px]"></div>
+
+      <!-- Compact Info Legend Toggle -->
+      <div class="absolute bottom-3 left-3 z-[400]">
+        <div id="map-legend-pop" class="hidden mb-2 w-60 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-3 shadow-lg text-xs text-slate-700 space-y-1.5">
+          <div class="font-bold text-slate-900">Légende de la carte</div>
+          <div>Point sombre = Hagnau (base)</div>
+          <div>Anneau doré = incontournable</div>
+          <div>Pointillés bleus = ferries (visibles en zoomant)</div>
+        </div>
+        <button onclick="toggleMapLegend(event)" aria-label="Afficher la légende" title="Légende de la carte" class="w-8 h-8 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm text-xs font-bold text-slate-700 hover:bg-white hover:text-sky-700 flex items-center justify-center">
+          i
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MOBILE FLOATING MAP/LIST TOGGLE -->
+  <button id="mobile-toggle" onclick="toggleMobileMap()" class="lg:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-slate-900 text-white font-semibold text-xs shadow-lg border border-slate-700">
+    <span id="mobile-toggle-label">Voir la carte</span>
+  </button>
+
+  <!-- FULL-WIDTH GUIDE PRATIQUE -->
+  <section id="guide-view" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6"></section>
+
+  <script>
+    const DATA = window.GUIDE_DATA;
+
+    // Emojis strictly reserved for map pins
+    const CATS = {
+      rando:  { label: "Rando", icon: "🥾" },
+      ski:    { label: "Ski", icon: "⛷️" },
+      villes: { label: "Villes", icon: "🏰" },
+      eau:    { label: "Eau & Thermes", icon: "♨️" },
+      auto:   { label: "Auto & Cols", icon: "🏎️" },
+      fetes:  { label: "Fêtes", icon: "🎭" },
+      activites: { label: "Activités", icon: "📅" },
+      fpv:    { label: "FPV", icon: "🛸" }
+    };
+
+    const M_NAME = ["Février", "Mars", "Avril", "Mai", "Juin", "Juillet"];
+
+    const ICON_HEART = (filled) => `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-8.5C.5 9.2 2.4 5 6.5 5c2.3 0 4 1.3 5.5 3.1C13.5 6.3 15.2 5 17.5 5 21.6 5 23.5 9.2 21.5 12.5 19 16.5 12 21 12 21z"/></svg>`;
+    const ICON_CHECK = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>`;
+
+    function loadList(key) {
+      try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; }
+    }
+    function saveList(key, arr) {
+      try { localStorage.setItem(key, JSON.stringify(arr)); } catch {}
+    }
+
+    function defaultMonthIndex() {
+      const m = new Date().getMonth(); // 0=Jan .. 11=Dec; guide covers Feb(1)..Jul(6)
+      return (m >= 1 && m <= 6) ? (m - 1) : -1;
+    }
+
+    const state = {
+      mode: "explore", // explore | saved | guide
+      savedTab: "saved", // saved | done
+      guideTab: "launchpad",
+      month: defaultMonthIndex(),
+      query: "",
+      cat: "all",
+      onlyTopTier: false,
+      onlyEvening: false,
+      onlyRain: false,
+      onlyFreeVig: false,
+      sortBy: "tier", // tier | drive
+      filtersOpen: false,
+      magOpen: false,
+      itineraryOpen: false,
+      legendOpen: false,
+      selectedPlaceId: null,
+      filterByBounds: false,
+      showLoops: false,
+      showFpvZones: false,
+      mobileMapOpen: false,
+      simDest: "konstanz",
+      fpvChecks: loadList("hagnau_v2_fpvchecks"),
+      emailCopied: false,
+      saved: loadList("hagnau_v2_saved"),
+      done: loadList("hagnau_v2_done")
+    };
+
+    let map = null;
+    let markerGroup = null;
+    let ferriesGroup = null;
+    let loopsGroup = null;
+    let fpvGroup = null;
+    let markersById = {};
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+    function parseUrlParams() {
+      const p = new URLSearchParams(window.location.search);
+      const mode = p.get("mode");
+      if (mode === "guide" || p.get("tools") === "1") state.mode = "guide";
+      else if (mode === "saved") state.mode = "saved";
+      const gtab = p.get("gtab");
+      if (gtab && DATA.guide.tabs.some(t => t.id === gtab)) state.guideTab = gtab;
+      const m = p.get("month");
+      if (m !== null && !isNaN(parseInt(m, 10))) {
+        const mi = parseInt(m, 10);
+        if (mi >= -1 && mi <= 5) state.month = mi;
+      }
+      if (p.get("loops") === "1") state.showLoops = true;
+      if (p.get("fpv") === "1") state.showFpvZones = true;
+      const placeId = p.get("place");
+      if (placeId && DATA.places.some(x => x.id === placeId)) state.selectedPlaceId = placeId;
+    }
+
+    function imgFallback(el) {
+      el.onerror = null;
+      el.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="#e2e8f0"/><text x="50%" y="50%" fill="#64748b" font-family="sans-serif" font-size="18" text-anchor="middle">Image indisponible</text></svg>`
+      );
+    }
+
+    function activeFilterCount() {
+      let n = 0;
+      if (state.cat !== "all") n++;
+      if (state.onlyTopTier) n++;
+      if (state.onlyEvening) n++;
+      if (state.onlyRain) n++;
+      if (state.onlyFreeVig) n++;
+      if (state.sortBy !== "tier") n++;
+      return n;
+    }
+
+    function toggleSaved(id, kind, e) {
+      if (e) e.stopPropagation();
+      const arr = state[kind];
+      const idx = arr.indexOf(id);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
+      saveList("hagnau_v2_" + kind, arr);
+      renderHeaderControls();
+      if (state.mode === "saved") renderSavedSubtabs();
+      if (state.selectedPlaceId === id) renderDrawer(id);
+      renderCardsGrid(getFilteredPlaces());
+      if (state.mode === "saved") syncMapLayers(getFilteredPlaces(true));
+    }
+
+    function resetHome() {
+      state.mode = "explore";
+      state.selectedPlaceId = null;
+      state.filtersOpen = false;
+      showListMode();
+      renderHeaderControls();
+      renderMagazineSlot();
+      updateGridAndMap();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.filtersOpen = false;
+      renderHeaderControls();
+      if (mode === "guide") {
+        renderGuideView();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        if (state.selectedPlaceId) closeDrawer();
+        renderSavedSubtabs();
+        renderMagazineSlot();
+        updateGridAndMap();
+        if (map) setTimeout(() => map.invalidateSize(), 80);
+      }
+    }
+
+    function openGuideTab(tabId) {
+      state.guideTab = tabId;
+      setMode("guide");
+    }
+
+    function setMonth(m) {
+      state.month = m;
+      state.magOpen = false;
+      state.itineraryOpen = false;
+      state.selectedPlaceId = null;
+      showListMode();
+      renderHeaderControls();
+      renderMagazineSlot();
+      updateGridAndMap();
+    }
+
+    function resetQuickFilters() {
+      state.cat = "all";
+      state.onlyTopTier = false;
+      state.onlyEvening = false;
+      state.onlyRain = false;
+      state.onlyFreeVig = false;
+      state.sortBy = "tier";
+      renderHeaderControls();
+      renderFiltersPanel();
+      updateGridAndMap();
+    }
+
+    function renderHeaderControls() {
+      const isGuide = state.mode === "guide";
+      const isSaved = state.mode === "saved";
+      const totalSaved = state.saved.length + state.done.length;
+
+      const navCls = active => `px-2.5 py-1 rounded-md text-xs font-semibold transition whitespace-nowrap ${active ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
+      document.getElementById("nav-explore").className = navCls(state.mode === "explore");
+      const ns = document.getElementById("nav-saved");
+      ns.className = navCls(isSaved);
+      ns.textContent = totalSaved > 0 ? `Mes lieux (${totalSaved})` : "Mes lieux";
+      document.getElementById("nav-guide").className = navCls(isGuide);
+
+      document.getElementById("explore-controls").classList.toggle("hidden", state.mode !== "explore");
+      document.getElementById("split-workspace").classList.toggle("hidden", isGuide);
+      document.getElementById("mobile-toggle").classList.toggle("hidden", isGuide);
+      document.getElementById("guide-view").classList.toggle("hidden", !isGuide);
+
+      // Month dropdown
+      const ms = document.getElementById("month-select");
+      ms.innerHTML = `<option value="-1" ${state.month === -1 ? "selected" : ""}>Tous les mois</option>` +
+        DATA.monthsMeta.map((mo, i) => `<option value="${i}" ${state.month === i ? "selected" : ""}>${mo.short} · ${mo.waterTemp}</option>`).join("");
+
+      // Filters button badge
+      const n = activeFilterCount();
+      const bf = document.getElementById("btn-filters");
+      bf.className = `h-8 px-2.5 rounded-lg border text-xs font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap ${n > 0 ? "bg-sky-600 text-white border-sky-600" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}`;
+      document.getElementById("filters-btn-label").textContent = n > 0 ? `Filtres (${n})` : "Filtres";
+
+      renderFiltersPanel();
+    }
+
+    function toggleFiltersPanel(e) {
+      if (e) e.stopPropagation();
+      state.filtersOpen = !state.filtersOpen;
+      renderFiltersPanel();
+    }
+
+    function renderFiltersPanel() {
+      const panel = document.getElementById("filters-panel");
+      if (!state.filtersOpen || state.mode !== "explore") {
+        panel.classList.add("hidden");
+        return;
+      }
+      panel.classList.remove("hidden");
+
+      const pill = (active, onclick, label) =>
+        `<button onclick="${onclick}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${active ? "bg-sky-600 text-white border-sky-600" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">${label}</button>`;
+
+      const count = getFilteredPlaces().length;
+
+      panel.innerHTML = `
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Critères rapides</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${pill(state.onlyTopTier, "state.onlyTopTier=!state.onlyTopTier; renderHeaderControls(); updateGridAndMap()", "Incontournables")}
+            ${pill(state.onlyEvening, "state.onlyEvening=!state.onlyEvening; renderHeaderControls(); updateGridAndMap()", "Soirée ≤ 25 min")}
+            ${pill(state.onlyRain, "state.onlyRain=!state.onlyRain; renderHeaderControls(); updateGridAndMap()", "Plan pluie")}
+            ${pill(state.onlyFreeVig, "state.onlyFreeVig=!state.onlyFreeVig; renderHeaderControls(); updateGridAndMap()", "Sans vignette")}
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Catégorie</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${pill(state.cat === "all", "state.cat='all'; renderHeaderControls(); updateGridAndMap()", "Toutes")}
+            ${Object.entries(CATS).filter(([, c]) => !c.noFilter).map(([k, c]) =>
+              pill(state.cat === k, `state.cat=(state.cat==='${k}'?'all':'${k}'); renderHeaderControls(); updateGridAndMap()`, c.label)
+            ).join("")}
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Trier par</div>
+          <select onchange="state.sortBy=this.value; renderHeaderControls(); updateGridAndMap()" class="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800">
+            <option value="tier" ${state.sortBy === "tier" ? "selected" : ""}>Incontournables d'abord</option>
+            <option value="drive" ${state.sortBy === "drive" ? "selected" : ""}>Plus proches de Hagnau</option>
+          </select>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button onclick="resetQuickFilters()" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Réinitialiser</button>
+          <button onclick="state.filtersOpen=false; renderFiltersPanel()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">
+            Voir ${count} ${count > 1 ? "lieux" : "lieu"}
+          </button>
+        </div>
+      `;
+    }
+
+    function getFilteredPlaces(ignoreBounds = false) {
+      const bounds = (!ignoreBounds && state.filterByBounds && map) ? map.getBounds() : null;
+
+      if (state.mode === "saved") {
+        const ids = state.savedTab === "done" ? state.done : state.saved;
+        return DATA.places.filter(p => {
+          if (!ids.includes(p.id)) return false;
+          if (bounds && (p.lat == null || !bounds.contains([p.lat, p.lng]))) return false;
+          return true;
+        });
+      }
+
+      const q = norm(state.query.trim());
+      return DATA.places.filter(p => {
+        if (state.month >= 0 && p.months?.[state.month] === "closed") return false;
+        if (state.cat !== "all" && p.cat !== state.cat) return false;
+        if (state.onlyTopTier && p.tier < 3) return false;
+        if (state.onlyEvening && !p.afterwork && p.driveMin > 25) return false;
+        if (state.onlyRain && !p.rain) return false;
+        if (state.onlyFreeVig && p.vignetteType !== "free") return false;
+        if (q && !norm(p.title + " " + p.hook + " " + (p.tip || p.text) + " " + p.country).includes(q)) return false;
+        if (bounds && (p.lat == null || !bounds.contains([p.lat, p.lng]))) return false;
+        return true;
+      }).sort((a, b) => {
+        if (state.month >= 0) {
+          const ms = v => v === "top" ? 0 : (v === "ok" ? 1 : 2);
+          const md = ms(a.months?.[state.month]) - ms(b.months?.[state.month]);
+          if (md !== 0) return md;
+        }
+        if (state.sortBy === "tier" && b.tier !== a.tier) return b.tier - a.tier;
+        return a.driveMin - b.driveMin;
+      });
+    }
+
+    function renderSavedSubtabs() {
+      const el = document.getElementById("saved-subtabs");
+      if (state.mode !== "saved") {
+        el.classList.add("hidden");
+        return;
+      }
+      el.classList.remove("hidden");
+      const tabCls = active => `px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition ${active ? "bg-sky-600 text-white border-sky-600" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}`;
+      el.innerHTML = `
+        <div class="flex items-center gap-2">
+          <button onclick="state.savedTab='saved'; renderSavedSubtabs(); updateGridAndMap()" class="${tabCls(state.savedTab === 'saved')}">
+            À faire (${state.saved.length})
+          </button>
+          <button onclick="state.savedTab='done'; renderSavedSubtabs(); updateGridAndMap()" class="${tabCls(state.savedTab === 'done')}">
+            Faits (${state.done.length})
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // COMPACT MONTH BANNER + EXPANDABLE MAGAZINE BRIEF
+    // =========================================================
+    function renderMagazineSlot() {
+      const slot = document.getElementById("magazine-slot");
+      if (state.mode !== "explore") {
+        slot.innerHTML = "";
+        return;
+      }
+
+      if (state.month === -1) {
+        const alertCount = DATA.urgentAlerts.filter(a => a.level === "alert").length;
+        slot.innerHTML = `
+          <div class="rounded-xl border border-slate-200 bg-slate-50">
+            <button onclick="state.magOpen=!state.magOpen; renderMagazineSlot()" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-100/70 transition rounded-xl">
+              <div class="text-xs text-slate-700 truncate">
+                <strong class="text-slate-900">Fév → Juil 2027</strong>
+                <span class="text-slate-400 mx-1">·</span>
+                <span>lac 4 à 22 °C</span>
+                <span class="text-slate-400 mx-1">·</span>
+                <span class="text-amber-700 font-semibold">${alertCount} alertes à anticiper</span>
+              </div>
+              <span class="text-xs font-semibold text-sky-700 shrink-0">${state.magOpen ? "Fermer ▴" : "Alertes ▾"}</span>
+            </button>
+            ${state.magOpen ? `
+              <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-200 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${DATA.urgentAlerts.map(a => `
+                    <div class="rounded-lg border p-2.5 text-xs ${a.level === "alert" ? "bg-amber-50/70 border-amber-200 text-amber-950" : "bg-sky-50/70 border-sky-200 text-sky-950"}">
+                      <div class="text-[10px] font-bold uppercase tracking-wider opacity-75">${esc(a.badge)}</div>
+                      <div class="font-bold mt-0.5">${esc(a.title)}</div>
+                      <div class="opacity-85 mt-0.5 leading-snug">${esc(a.detail)}</div>
+                    </div>
+                  `).join("")}
+                </div>
+                <div class="flex justify-end">
+                  <button onclick="openGuideTab('launchpad')" class="text-xs font-semibold text-sky-700 hover:underline">Ouvrir le guide pratique →</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+        return;
+      }
+
+      const m = DATA.monthsMeta[state.month];
+      slot.innerHTML = `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+          <button onclick="state.magOpen=!state.magOpen; renderMagazineSlot()" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-100/70 transition">
+            <div class="text-xs text-slate-700 truncate">
+              <strong class="text-slate-900">${esc(m.short)}</strong>
+              <span class="text-slate-400 mx-1">·</span>
+              <span>lac ${esc(m.waterTemp)}</span>
+              <span class="text-slate-400 mx-1">·</span>
+              <span>${m.cards.length} points clés</span>
+              <span class="hidden sm:inline text-slate-400 mx-1">·</span>
+              <span class="hidden sm:inline text-slate-500">${esc(m.theme)}</span>
+            </div>
+            <span class="text-xs font-semibold text-sky-700 shrink-0">${state.magOpen ? "Fermer ▴" : "Brief du mois ▾"}</span>
+          </button>
+
+          ${state.magOpen ? `
+            <div class="bg-white border-t border-slate-200">
+              <div class="relative h-40 sm:h-48 bg-slate-900">
+                <img src="${m.heroImage}" alt="${esc(m.name)}" onerror="imgFallback(this)" class="w-full h-full object-cover opacity-85" />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent"></div>
+                <div class="absolute bottom-3 left-4 right-4 text-white">
+                  <div class="text-[11px] font-semibold text-sky-200">${esc(m.name)} · lac ${esc(m.waterTemp)}</div>
+                  <h2 class="text-base sm:text-xl font-extrabold leading-tight mt-0.5">${esc(m.theme)}</h2>
+                  <p class="text-xs text-slate-200 mt-1 line-clamp-2">${esc(m.summary)}</p>
+                </div>
+                ${m.credit ? `<a href="${esc(m.creditUrl)}" target="_blank" rel="noopener" class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-slate-950/60 text-[10px] text-slate-200 hover:text-white">© ${esc(m.credit)}</a>` : ""}
+              </div>
+
+              <div class="p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 border-b border-slate-200">
+                ${m.cards.map(c => `
+                  <div class="bg-white rounded-lg border border-slate-200 p-2.5">
+                    <div class="text-xs font-bold text-slate-900">${esc(c.title)}</div>
+                    <div class="text-[11px] text-slate-600 mt-0.5 leading-snug">${esc(c.desc)}</div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold text-slate-800">${esc(m.itinerary.title)}</span>
+                <button onclick="state.itineraryOpen=!state.itineraryOpen; renderMagazineSlot()" class="font-semibold text-sky-700 hover:underline shrink-0">
+                  ${state.itineraryOpen ? "Masquer ▴" : "Voir les 3 étapes ▾"}
+                </button>
+              </div>
+              ${state.itineraryOpen ? `
+                <div class="px-3.5 pb-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${m.itinerary.steps.map((s, idx) => `
+                    <div class="rounded-lg bg-sky-50/70 border border-sky-200 p-2.5">
+                      <div class="text-[10px] font-bold uppercase text-sky-800">${idx + 1}. ${esc(s.time)}</div>
+                      <div class="text-xs font-bold text-slate-900 mt-0.5">${esc(s.place)}</div>
+                      <div class="text-[11px] text-slate-600 mt-0.5">${esc(s.detail)}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // MINIMAL CARDS GRID
+    // =========================================================
+    function renderCardsGrid(items) {
+      const tb = document.getElementById("toolbar-slot");
+      const hasFilters = state.mode === "explore" && (activeFilterCount() > 0 || state.query.trim() || state.filterByBounds);
+      tb.innerHTML = `
+        <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+          <div>
+            <strong class="text-slate-900">${items.length}</strong> ${items.length > 1 ? "lieux" : "lieu"}
+            ${state.mode === "explore" && state.month >= 0 ? `<span>· ouverts en ${M_NAME[state.month]}</span>` : ""}
+            ${state.filterByBounds ? `<span class="text-sky-700 font-semibold">· dans la zone</span>` : ""}
+          </div>
+          ${hasFilters ? `<button onclick="state.query=''; document.getElementById('search-input').value=''; state.filterByBounds=false; document.getElementById('chk-mapbounds').checked=false; resetQuickFilters()" class="text-sky-700 font-semibold hover:underline">Réinitialiser</button>` : ""}
+        </div>
+      `;
+
+      const grid = document.getElementById("cards-grid");
+      if (!items.length) {
+        const emptyMsg = state.mode === "saved"
+          ? `Aucun lieu dans « ${state.savedTab === "done" ? "Faits" : "À faire"} ». Cliquez sur le cœur ou la coche d'une fiche.`
+          : "Aucun lieu ne correspond aux filtres actuels.";
+        grid.innerHTML = `
+          <div class="sm:col-span-2 bg-slate-50 rounded-xl border border-dashed border-slate-300 p-8 text-center space-y-2">
+            <p class="text-sm font-medium text-slate-700">${emptyMsg}</p>
+            ${state.mode === "explore" ? `<button onclick="state.month=-1; state.query=''; document.getElementById('search-input').value=''; state.filterByBounds=false; document.getElementById('chk-mapbounds').checked=false; resetQuickFilters(); renderMagazineSlot();" class="px-3.5 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold">Réinitialiser les filtres</button>` : ""}
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(p => {
+        const isSaved = state.saved.includes(p.id);
+        const isDone = state.done.includes(p.id);
+        const badges = [];
+        if (p.rain) badges.push(`<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/95 text-slate-800 shadow-xs">Plan pluie</span>`);
+        if (p.vignetteType !== "free") badges.push(`<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-950 shadow-xs">${esc(p.vignette)}</span>`);
+        if (p.ferry) badges.push(`<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/95 text-slate-800 shadow-xs">Ferry</span>`);
+
+        return `
+          <article
+            onclick="openPlace('${p.id}')"
+            onmouseenter="highlightPin('${p.id}', true)"
+            onmouseleave="highlightPin('${p.id}', false)"
+            class="group card-zoom cursor-pointer flex flex-col"
+          >
+            <div class="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+              <img src="${p.image}" alt="${esc(p.title)}" onerror="imgFallback(this)" class="w-full h-full object-cover" loading="lazy" />
+
+              <div class="absolute top-2 right-2 flex items-center gap-1">
+                <button onclick="toggleSaved('${p.id}', 'done', event)" title="Marquer comme fait" class="w-7 h-7 rounded-full flex items-center justify-center backdrop-blur-md transition ${isDone ? "bg-sky-600 text-white" : "bg-slate-950/50 text-white/90 hover:bg-slate-950/80"}">${ICON_CHECK}</button>
+                <button onclick="toggleSaved('${p.id}', 'saved', event)" title="Ajouter à faire" class="w-7 h-7 rounded-full flex items-center justify-center backdrop-blur-md transition ${isSaved ? "bg-sky-600 text-white" : "bg-slate-950/50 text-white/90 hover:bg-slate-950/80"}">${ICON_HEART(isSaved)}</button>
+              </div>
+
+              ${badges.length ? `<div class="absolute bottom-2 left-2 flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
+            </div>
+
+            <div class="pt-2 px-0.5 space-y-0.5">
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="font-bold text-[15px] text-slate-900 group-hover:text-sky-700 transition truncate">${esc(p.title)}</h3>
+                <span class="text-xs font-medium text-slate-500 shrink-0">${esc(p.driveLabel)}</span>
+              </div>
+              <p class="text-xs text-slate-500 line-clamp-1">${esc(p.hook)}</p>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // =========================================================
+    // DETAIL SHEET (PHOTO -> TITRE -> ACCROCHE -> BON PLAN -> ACCES 1 LIGNE -> PIEGE & CALENDRIER)
+    // =========================================================
+    function openPlace(id, instant = false) {
+      state.selectedPlaceId = id;
+      if (state.mobileMapOpen) toggleMobileMap();
+      renderDrawer(id);
+      const p = DATA.places.find(x => x.id === id);
+      if (p && p.lat != null && map) {
+        const mapHidden = !document.getElementById("map-container").offsetWidth;
+        if (instant || mapHidden) map.setView([p.lat, p.lng], instant ? 10 : Math.max(map.getZoom(), 11), { animate: false });
+        else map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 11), { duration: 0.55 });
+        const m = markersById[id];
+        if (m) m.openPopup();
+        highlightPin(id, true);
+      }
+      if (!instant) document.getElementById("left-pane").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function closeDrawer() {
+      state.selectedPlaceId = null;
+      showListMode();
+      if (map) {
+        map.closePopup();
+        document.querySelectorAll(".v2-pin.active-pin").forEach(el => el.classList.remove("active-pin"));
+      }
+    }
+
+    function showListMode() {
+      document.getElementById("list-view").classList.remove("hidden");
+      document.getElementById("drawer-view").classList.add("hidden");
+    }
+
+    function renderDrawer(id) {
+      const p = DATA.places.find(x => x.id === id);
+      if (!p) return;
+      const list = getFilteredPlaces(true);
+      const curIdx = list.findIndex(x => x.id === id);
+      const prevId = curIdx > 0 ? list[curIdx - 1].id : null;
+      const nextId = (curIdx >= 0 && curIdx < list.length - 1) ? list[curIdx + 1].id : null;
+
+      const isSaved = state.saved.includes(p.id);
+      const isDone = state.done.includes(p.id);
+      const catLabel = CATS[p.cat] ? CATS[p.cat].label : p.cat;
+
+      document.getElementById("list-view").classList.add("hidden");
+      const dv = document.getElementById("drawer-view");
+      dv.classList.remove("hidden");
+
+      const accessParts = [p.driveLabel, p.country, p.vignette];
+      if (p.ferry) accessParts.push("Ferry conseillé");
+
+      dv.innerHTML = `
+        <div class="sticky top-[var(--hdr)] z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+          <button onclick="closeDrawer()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition">
+            ← Retour
+          </button>
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleSaved('${p.id}', 'saved')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1.5 ${isSaved ? "bg-sky-600 text-white border-sky-600" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">
+              ${ICON_HEART(isSaved)}<span>À faire</span>
+            </button>
+            <button onclick="toggleSaved('${p.id}', 'done')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1.5 ${isDone ? "bg-sky-600 text-white border-sky-600" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">
+              ${ICON_CHECK}<span>${isDone ? "Fait" : "Fait ?"}</span>
+            </button>
+            ${prevId ? `<button onclick="openPlace('${prevId}')" class="px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold hover:bg-slate-100" title="Précédent">‹</button>` : ""}
+            ${nextId ? `<button onclick="openPlace('${nextId}')" class="px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold hover:bg-slate-100" title="Suivant">›</button>` : ""}
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-5 bg-white">
+          <div class="relative h-52 sm:h-64 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+            <img src="${p.image}" alt="${esc(p.title)}" onerror="imgFallback(this)" class="w-full h-full object-cover" />
+            ${p.credit ? `<a href="${esc(p.creditUrl)}" target="_blank" rel="noopener" class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-950/60 text-[10px] text-slate-200 hover:text-white">© ${esc(p.credit)}</a>` : ""}
+          </div>
+
+          <div>
+            <div class="text-xs font-medium text-slate-500">${esc(catLabel)} · ${p.metrics ? p.metrics.map(esc).join(" · ") + " · " + esc(p.status) : esc(p.country)}</div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">${esc(p.title)}</h2>
+            ${p.html ? "" : `<p class="text-sm text-slate-700 mt-2 leading-relaxed">${esc(p.hook)}</p>`}
+          </div>
+
+          ${p.html ? `<div class="fiche text-sm text-slate-800 leading-relaxed">${p.html}</div>` : `<div class="rounded-xl bg-sky-50/80 border border-sky-200 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-900 mb-1">Bon plan & parking</div>
+            <p class="text-sm text-slate-800 leading-relaxed">${esc(p.tip)}</p>
+          </div>`}
+
+          <div class="space-y-1.5">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-xs sm:text-sm font-medium text-slate-800">
+                ${accessParts.filter(Boolean).map(esc).join(" · ")}
+                ${p.vignetteType !== "free" ? ` · <button onclick="openGuideTab('voiture')" class="text-sky-700 underline font-semibold">règles vignette</button>` : ""}
+                ${p.ferry ? ` · <button onclick="openGuideTab('transports')" class="text-sky-700 underline font-semibold">horaires ferry</button>` : ""}
+              </div>
+              <a href="https://www.google.com/maps?q=${p.lat ?? encodeURIComponent(p.title)}${p.lat != null ? "," + p.lng : ""}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shrink-0">
+                GPS ↗
+              </a>
+            </div>
+            ${p.cat === "ski" ? `<button onclick="openGuideTab('montagne')" class="text-xs font-semibold text-sky-700 hover:underline">Voir le comparatif forfaits ski & secours →</button>` : ""}
+            ${p.cat === "fpv" ? `<button onclick="openGuideTab('fpv')" class="text-xs font-semibold text-sky-700 hover:underline">Voir les règles DMFV (< 30 m sans spotter) & mail club →</button>` : ""}
+          </div>
+
+          ${p.trap ? `<div class="rounded-xl bg-amber-50/80 border border-amber-200 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">Piège à éviter</div>
+            <p class="text-sm text-amber-950 leading-relaxed">${esc(p.trap)}</p>
+          </div>` : ""}
+
+          ${p.months ? `<div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Calendrier Fév → Juil 2027</div>
+            <div class="grid grid-cols-6 gap-1.5">
+              ${p.months.map((st, idx) => {
+                const cls = st === "top" ? "bg-sky-600 text-white font-bold" : (st === "ok" ? "bg-sky-100 text-sky-900 font-semibold" : "bg-slate-200/70 text-slate-400");
+                const lbl = st === "top" ? "Idéal" : (st === "ok" ? "Possible" : "Éviter");
+                return `<div class="rounded-lg py-2 px-1 text-center ${cls}"><div class="text-xs">${M_NAME[idx].slice(0, 4)}</div><div class="text-[10px]">${lbl}</div></div>`;
+              }).join("")}
+            </div>
+          </div>` : ""}
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // INTERACTIVE MAP (No distance circles, compact legend, zoom-gated ferries)
+    // =========================================================
+    function initMap() {
+      const container = document.getElementById("map-container");
+      if (!container || typeof L === "undefined") return;
+
+      map = L.map("map-container", { zoomControl: true }).setView([47.55, 9.45], 9);
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => { if (map) map.invalidateSize(); }).observe(container);
+      }
+      setTimeout(() => { if (map) map.invalidateSize(); }, 250);
+
+      const esriTopo = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri", maxZoom: 18
+      }).addTo(map);
+      const osmHot = L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
+        attribution: "&copy; OSM, HOT", maxZoom: 19
+      });
+      const openTopo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OSM | OpenTopoMap", maxZoom: 17
+      });
+      // Photo satellite + noms de lieux par-dessus (sinon on ne se repère pas)
+      const satellite = L.layerGroup([
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          attribution: "Imagerie &copy; Esri, Maxar, Earthstar Geographics", maxZoom: 18
+        }),
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 18
+        })
+      ]);
+
+      L.control.layers({
+        "Relief & Lac (Esri Topo)": esriTopo,
+        "Satellite (Esri)": satellite,
+        "Plan clair (OSM HOT)": osmHot,
+        "Topo Alpin (OpenTopoMap)": openTopo
+      }, null, { position: "topright", collapsed: true }).addTo(map);
+
+      const baseIcon = L.divIcon({
+        className: "",
+        html: `<div class="w-8 h-8 rounded-full bg-slate-900 text-white border-2 border-white shadow-lg flex items-center justify-center text-sm font-bold">🏠</div>`,
+        iconSize: [32, 32], iconAnchor: [16, 16]
+      });
+      L.marker([DATA.base.lat, DATA.base.lng], { icon: baseIcon, zIndexOffset: 1000 })
+        .addTo(map)
+        .bindPopup(`<b>${esc(DATA.base.name)}</b><br/><span style="font-size:12px">${esc(DATA.base.subtitle)}</span>`);
+
+      ferriesGroup = L.layerGroup();
+      DATA.ferries.forEach(f => {
+        L.polyline(f.coords, { color: "#0284c7", weight: 3, dashArray: "6 6", opacity: 0.85 })
+          .addTo(ferriesGroup)
+          .bindPopup(`<b>${esc(f.name)}</b><br/><span style="font-size:12px">${esc(f.freq)}<br/>${esc(f.price)}</span>`);
+      });
+
+      markerGroup = L.layerGroup().addTo(map);
+      loopsGroup = L.layerGroup();
+      fpvGroup = L.layerGroup();
+
+      DATA.roadtrips.forEach(rt => {
+        L.polyline(rt.coords, { color: rt.color, weight: 4, opacity: 0.85 })
+          .addTo(loopsGroup)
+          .bindPopup(`<div style="width:220px"><b style="color:${rt.color}">${esc(rt.name)}</b><div style="font-size:11px;font-weight:700;margin:3px 0">${esc(rt.distance)} · ${esc(rt.season)}</div><div style="font-size:11px;color:#475569">${esc(rt.summary)}</div></div>`);
+      });
+
+      L.circle([47.7108, 9.3317], { radius: 900, color: "#0284c7", fillColor: "#0ea5e9", fillOpacity: 0.22, weight: 2 })
+        .addTo(fpvGroup)
+        .bindPopup("<b>Modellfluggruppe Markdorf (4 km)</b><br/><span style='font-size:11px'>Terrain club DMFV hors CTR · FPV < 30 m sans spotter</span>");
+      L.circle([47.6713, 9.5115], { radius: 14000, color: "#d97706", fillColor: "#f59e0b", fillOpacity: 0.08, weight: 1.5, dashArray: "5 5" })
+        .addTo(fpvGroup)
+        .bindPopup("<b>CTR Friedrichshafen (EDNY)</b><br/><span style='font-size:11px'>Commence ~3 km à l'est (Immenstaad). Zones 4 → 1 (NfL 2026-1-3981)</span>");
+      L.circle([47.6713, 9.5115], { radius: 6000, color: "#b45309", fillColor: "#d97706", fillOpacity: 0.14, weight: 1.5 })
+        .addTo(fpvGroup)
+        .bindPopup("<b>CTR Zones 1–3 (max 0–45 m)</b>");
+
+      syncFerriesVisibility();
+      map.on("zoomend", () => {
+        syncFerriesVisibility();
+        if (state.filterByBounds) renderCardsGrid(getFilteredPlaces());
+      });
+      map.on("moveend", () => {
+        if (state.filterByBounds) renderCardsGrid(getFilteredPlaces());
+      });
+    }
+
+    function syncFerriesVisibility() {
+      if (!map || !ferriesGroup) return;
+      const show = map.getZoom() >= 10;
+      if (show && !map.hasLayer(ferriesGroup)) ferriesGroup.addTo(map);
+      else if (!show && map.hasLayer(ferriesGroup)) map.removeLayer(ferriesGroup);
+    }
+
+    function toggleMapLegend(e) {
+      if (e) e.stopPropagation();
+      state.legendOpen = !state.legendOpen;
+      document.getElementById("map-legend-pop").classList.toggle("hidden", !state.legendOpen);
+    }
+
+    function syncMapLayers(items) {
+      if (!map || !markerGroup) return;
+      markerGroup.clearLayers();
+      markersById = {};
+
+      items.filter(p => p.lat != null).forEach(p => {
+        const c = CATS[p.cat];
+        const size = p.tier === 3 ? 30 : 24;
+        const bg = p.tier === 3 ? "#0369a1" : "#0284c7";
+        const icon = L.divIcon({
+          className: "",
+          html: `<div id="pin-${p.id}" class="v2-pin ${p.tier === 3 ? "tier3-pin" : ""} ${state.selectedPlaceId === p.id ? "active-pin" : ""}" style="width:${size}px;height:${size}px;background:${bg};color:#fff;font-size:${p.tier === 3 ? 13 : 11}px;">${c.icon}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2]
+        });
+        const m = L.marker([p.lat, p.lng], { icon, zIndexOffset: p.tier * 100 })
+          .addTo(markerGroup)
+          .bindPopup(`
+            <div style="width:205px;font-family:inherit;">
+              <img src="${p.image}" onerror="this.style.display='none'" style="width:100%;height:90px;object-fit:cover;border-radius:8px;margin-bottom:6px;" />
+              <div style="font-weight:700;font-size:13px;color:#0f172a;">${esc(p.title)}</div>
+              <div style="font-size:11px;color:#475569;margin:2px 0 6px;">${esc(p.driveLabel)} · ${esc(p.country)}</div>
+              <button onclick="openPlace('${p.id}')" style="width:100%;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer;">Ouvrir la fiche →</button>
+            </div>
+          `);
+        markersById[p.id] = m;
+      });
+    }
+
+    function syncOverlaysUI() {
+      const bl = document.getElementById("btn-loops");
+      const leg = document.getElementById("loops-legend");
+      if (state.showLoops) {
+        bl.className = "pointer-events-auto px-2.5 py-1.5 rounded-lg border shadow-sm text-[11px] font-semibold transition backdrop-blur-md bg-sky-600 text-white border-sky-600";
+        if (map && !map.hasLayer(loopsGroup)) loopsGroup.addTo(map);
+        leg.classList.remove("hidden");
+        leg.innerHTML = `<div class="font-bold text-slate-800 mb-1">${DATA.roadtrips.length} boucles auto depuis Hagnau (cliquer un tracé) :</div>
+          <div class="flex flex-wrap gap-x-3 gap-y-1">
+            ${DATA.roadtrips.map(rt => `<span class="inline-flex items-center gap-1 text-slate-700"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${rt.color}"></span>${esc(rt.name.replace("Boucle ", ""))}</span>`).join("")}
+          </div>`;
+      } else {
+        bl.className = "pointer-events-auto px-2.5 py-1.5 rounded-lg border shadow-sm text-[11px] font-semibold transition backdrop-blur-md bg-white/95 text-slate-800 border-slate-200 hover:bg-white";
+        if (map && map.hasLayer(loopsGroup)) map.removeLayer(loopsGroup);
+        leg.classList.add("hidden");
+      }
+
+      const bf = document.getElementById("btn-fpv");
+      if (state.showFpvZones) {
+        bf.className = "pointer-events-auto px-2.5 py-1.5 rounded-lg border shadow-sm text-[11px] font-semibold transition backdrop-blur-md bg-sky-600 text-white border-sky-600";
+        if (map && !map.hasLayer(fpvGroup)) fpvGroup.addTo(map);
+      } else {
+        bf.className = "pointer-events-auto px-2.5 py-1.5 rounded-lg border shadow-sm text-[11px] font-semibold transition backdrop-blur-md bg-white/95 text-slate-800 border-slate-200 hover:bg-white";
+        if (map && map.hasLayer(fpvGroup)) map.removeLayer(fpvGroup);
+      }
+    }
+
+    function toggleLoops() {
+      state.showLoops = !state.showLoops;
+      syncOverlaysUI();
+      if (state.showLoops && map) map.setView([47.42, 9.85], 9);
+    }
+
+    function toggleFpvZones() {
+      state.showFpvZones = !state.showFpvZones;
+      syncOverlaysUI();
+      if (state.showFpvZones && map) map.setView([47.68, 9.40], 11);
+    }
+
+    function highlightPin(id, on) {
+      const el = document.getElementById(`pin-${id}`);
+      if (el) el.classList.toggle("active-pin", on || state.selectedPlaceId === id);
+    }
+
+    function updateGridAndMap() {
+      if (state.selectedPlaceId) closeDrawer();
+      renderCardsGrid(getFilteredPlaces(false));
+      syncMapLayers(getFilteredPlaces(true));
+    }
+
+    function toggleMobileMap() {
+      state.mobileMapOpen = !state.mobileMapOpen;
+      const lp = document.getElementById("left-pane");
+      const mp = document.getElementById("map-pane");
+      const lbl = document.getElementById("mobile-toggle-label");
+      if (state.mobileMapOpen) {
+        lp.classList.add("hidden", "lg:block");
+        mp.classList.remove("hidden");
+        mp.classList.add("h-[calc(100vh-var(--hdr))]");
+        lbl.textContent = "Voir la liste";
+        setTimeout(() => { if (map) map.invalidateSize(); }, 100);
+      } else {
+        lp.classList.remove("hidden");
+        mp.classList.add("hidden");
+        lbl.textContent = "Voir la carte";
+      }
+    }
+
+    // =========================================================
+    // SIMPLE EDITORIAL GUIDE PRATIQUE (DATA.guide)
+    // =========================================================
+    function copyFpvEmail() {
+      const text = DATA.guide.fpv.emailTemplate;
+      const done = () => {
+        state.emailCopied = true;
+        renderGuideView();
+        setTimeout(() => {
+          state.emailCopied = false;
+          if (state.mode === "guide" && state.guideTab === "fpv") renderGuideView();
+        }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else {
+        done();
+      }
+    }
+
+    function renderGuideView() {
+      const gv = document.getElementById("guide-view");
+      const G = DATA.guide;
+
+      const tabsHtml = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Guide pratique</h1>
+            <p class="text-xs text-slate-500 mt-1">Prix et informations vérifiés le ${esc(DATA.pricesVerifiedAt)}.</p>
+          </div>
+          <button onclick="setMode('explore')" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition">
+            ← Retour à la carte
+          </button>
+        </div>
+
+        <nav class="flex items-center gap-4 border-b border-slate-200 overflow-x-auto no-scrollbar" aria-label="Sections du guide">
+          ${G.tabs.map(t => `
+            <button onclick="state.guideTab='${t.id}'; renderGuideView()" class="pb-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition ${state.guideTab === t.id ? "border-sky-600 text-sky-700" : "border-transparent text-slate-500 hover:text-slate-900"}">
+              ${esc(t.label)}
+            </button>
+          `).join("")}
+        </nav>
+      `;
+
+      let bodyHtml = "";
+
+      if (state.guideTab === "launchpad") {
+        bodyHtml = `
+          <div class="space-y-8">
+            ${G.launchpad.groups.map(grp => `
+              <section class="space-y-2.5">
+                <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-1.5">${esc(grp.title)}</h2>
+                <ul class="divide-y divide-slate-100">
+                  ${grp.links.map(l => `
+                    <li class="py-2 flex items-baseline justify-between gap-3">
+                      <div>
+                        <a href="${esc(l.url)}" target="_blank" rel="noopener" class="text-sm font-semibold text-sky-700 hover:underline">${esc(l.title)} ↗</a>
+                        <span class="text-xs text-slate-600 ml-1.5">— ${esc(l.sub)}</span>
+                      </div>
+                      <span class="text-[11px] text-slate-400 shrink-0">${esc(l.tag)}</span>
+                    </li>
+                  `).join("")}
+                </ul>
+              </section>
+            `).join("")}
+
+            <section class="space-y-2.5">
+              <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-1.5">Alertes majeures 2027</h2>
+              <div class="space-y-2.5">
+                ${DATA.urgentAlerts.map(a => `
+                  <div class="${a.level === "alert" ? "border-l-2 border-amber-500 bg-amber-50/50 px-3.5 py-2 rounded-r-lg" : "border-l-2 border-sky-600 pl-3.5 py-0.5"}">
+                    <div class="text-xs font-bold text-slate-900">${esc(a.badge)} — ${esc(a.title)}</div>
+                    <p class="text-sm text-slate-700 mt-0.5">${esc(a.detail)}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+
+            <section class="space-y-2.5">
+              <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-1.5">Réflexes locaux à connaître</h2>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                ${G.launchpad.reflexes.map(r => `<li><strong class="text-slate-900">${esc(r.label)} :</strong> ${esc(r.text)}</li>`).join("")}
+              </ul>
+            </section>
+          </div>
+        `;
+      } else if (state.guideTab === "voiture") {
+        const sim = G.simDests[state.simDest];
+        bodyHtml = `
+          <div class="space-y-8">
+            <section class="space-y-3">
+              <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-1.5">Simulateur ferry vs route & vignettes</h2>
+              <select onchange="state.simDest=this.value; renderGuideView()" class="w-full sm:w-auto min-w-[280px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900">
+                ${Object.entries(G.simDests).map(([k, v]) => `<option value="${k}" ${state.simDest === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}
+              </select>
+              <div class="${sim.alert ? "border-l-2 border-amber-500 bg-amber-50/50 px-4 py-3 rounded-r-lg" : "border-l-2 border-sky-600 bg-slate-50 px-4 py-3 rounded-r-lg"} space-y-1.5 text-sm text-slate-700">
+                <div><strong class="text-slate-900">Option conseillée :</strong> ${esc(sim.best)} (${esc(sim.timeFerry)})</div>
+                <div><strong class="text-slate-900">Alternative route :</strong> ${esc(sim.timeRoad)}</div>
+                <div><strong class="text-slate-900">Vignette / péage :</strong> ${esc(sim.vignette)}</div>
+                <p class="text-slate-600 pt-1">${esc(sim.advice)}</p>
+              </div>
+            </section>
+
+            ${G.voiture.countries.map(c => `
+              <section class="space-y-2">
+                <div class="flex items-baseline justify-between gap-2 border-b border-slate-200 pb-1.5">
+                  <h2 class="text-base font-bold text-slate-900">${esc(c.title)}</h2>
+                  <span class="text-xs font-semibold text-slate-500">${esc(c.badge)}</span>
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed">${esc(c.summary)}</p>
+                <p class="text-sm text-slate-700 border-l-2 border-sky-600 pl-3.5">${esc(c.tip)}</p>
+                <p class="text-sm text-amber-950 border-l-2 border-amber-500 bg-amber-50/50 px-3.5 py-2 rounded-r-lg">${esc(c.trap)}</p>
+                <a href="${esc(c.linkUrl)}" target="_blank" rel="noopener" class="inline-block text-xs font-semibold text-sky-700 hover:underline">${esc(c.linkLabel)} ↗</a>
+              </section>
+            `).join("")}
+
+            <section class="space-y-2.5">
+              <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-1.5">Équipement coffre obligatoire (DE / AT / CH)</h2>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                ${G.voiture.trunkChecklist.map(i => `<li>${esc(i)}</li>`).join("")}
+              </ul>
+            </section>
+
+            <section class="space-y-2.5">
+              <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-1.5">Stationnement & applis</h2>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                ${G.voiture.parkingTips.map(i => `<li>${esc(i)}</li>`).join("")}
+              </ul>
+            </section>
+          </div>
+        `;
+      } else if (state.guideTab === "transports") {
+        bodyHtml = `
+          <div class="space-y-7">
+            ${G.transports.sections.map(s => `
+              <section class="space-y-2">
+                <div class="flex items-baseline justify-between gap-2 border-b border-slate-200 pb-1.5">
+                  <h2 class="text-base font-bold text-slate-900">${esc(s.title)}</h2>
+                  <span class="text-xs font-semibold text-slate-500">${esc(s.badge)}</span>
+                </div>
+                ${s.text ? `<p class="text-sm text-slate-700 leading-relaxed">${esc(s.text)}</p>` : ""}
+                ${s.note ? `<p class="text-sm text-slate-700 border-l-2 border-sky-600 pl-3.5">${esc(s.note)}</p>` : ""}
+                ${s.items ? `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">${s.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}
+              </section>
+            `).join("")}
+
+            <section class="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-700">
+              <span><strong class="text-slate-900">Applis utiles :</strong> ${esc(G.transports.apps)}</span>
+              <a href="${esc(G.transports.ticketLink.url)}" target="_blank" rel="noopener" class="text-xs font-semibold text-sky-700 hover:underline">${esc(G.transports.ticketLink.label)} ↗</a>
+            </section>
+          </div>
+        `;
+      } else if (state.guideTab === "montagne") {
+        const M = G.montagne;
+        bodyHtml = `
+          <div class="space-y-7">
+            <section class="space-y-4">
+              <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-1.5">Comparatif des forfaits de ski</h2>
+              ${M.passes.map(p => `
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="text-sm font-bold text-slate-900">${esc(p.title)}</h3>
+                    <span class="text-xs font-semibold text-sky-700">${esc(p.price)}</span>
+                  </div>
+                  <p class="text-sm text-slate-700 leading-relaxed">${esc(p.text)}</p>
+                </div>
+              `).join("")}
+            </section>
+
+            <section class="space-y-2.5">
+              <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-1.5">Affluence ski 2027 (éviter les bouchons A14)</h2>
+              <p class="text-sm text-amber-950 border-l-2 border-amber-500 bg-amber-50/50 px-3.5 py-2 rounded-r-lg">${esc(M.crowds.busy)}</p>
+              <p class="text-sm text-slate-700 border-l-2 border-sky-600 pl-3.5">${esc(M.crowds.ideal)}</p>
+            </section>
+
+            <section class="space-y-3">
+              <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-1.5">Secours hélicoptère & numéros d'urgence</h2>
+              <p class="text-sm text-amber-950 border-l-2 border-amber-500 bg-amber-50/50 px-3.5 py-2.5 rounded-r-lg leading-relaxed">${esc(M.rescue.text)}</p>
+              <div class="flex flex-wrap gap-6 pt-1 text-sm">
+                ${M.rescue.numbers.map(n => `<div><span class="text-xs text-slate-500 block">${esc(n.label)}</span><strong class="text-lg font-extrabold text-slate-900">${esc(n.num)}</strong></div>`).join("")}
+              </div>
+            </section>
+          </div>
+        `;
+      } else if (state.guideTab === "fpv") {
+        const F = G.fpv;
+        bodyHtml = `
+          <div class="space-y-7">
+            <section class="space-y-3">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                <h2 class="text-base font-bold text-slate-900">Zones autour de Hagnau & règle DMFV</h2>
+                <button onclick="state.showFpvZones=true; syncOverlaysUI(); setMode('explore'); if(map) map.setView([47.68,9.40],11);" class="text-xs font-semibold text-sky-700 hover:underline">
+                  Voir les zones sur la carte →
+                </button>
+              </div>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                ${F.zones.map(z => `<li><strong class="text-slate-900">${esc(z.title)} :</strong> ${esc(z.text)}</li>`).join("")}
+              </ul>
+              <p class="text-sm text-slate-700 border-l-2 border-sky-600 pl-3.5 leading-relaxed">${esc(F.dmfvRule)}</p>
+            </section>
+
+            <section class="space-y-2.5">
+              <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-1.5">Checklist avant le 1er vol</h2>
+              <div class="space-y-1.5">
+                ${F.checklist.map((txt, idx) => `
+                  <label class="flex items-start gap-2.5 text-sm cursor-pointer text-slate-700 py-1">
+                    <input type="checkbox" ${state.fpvChecks[idx] ? "checked" : ""} onchange="state.fpvChecks[${idx}]=this.checked; saveList('hagnau_v2_fpvchecks', state.fpvChecks); renderGuideView()" class="mt-1 accent-sky-600 rounded" />
+                    <span class="${state.fpvChecks[idx] ? "line-through text-slate-400" : ""}">${esc(txt)}</span>
+                  </label>
+                `).join("")}
+              </div>
+              <div class="flex flex-wrap gap-4 pt-1 text-xs font-semibold">
+                ${F.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" class="text-sky-700 hover:underline">${esc(l.label)} ↗</a>`).join("")}
+              </div>
+            </section>
+
+            <section class="space-y-2.5">
+              <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-1.5">Les 3 clubs les plus utiles</h2>
+              <ul class="space-y-2 text-sm text-slate-700">
+                ${F.clubs.map(c => `<li><strong class="text-slate-900">${esc(c.name)}</strong> — ${esc(c.detail)}</li>`).join("")}
+              </ul>
+            </section>
+
+            <section class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                <h2 class="text-base font-bold text-slate-900">E-mail prêt à envoyer au club</h2>
+                <button onclick="copyFpvEmail()" class="px-3 py-1 rounded-lg text-xs font-semibold transition ${state.emailCopied ? "bg-sky-600 text-white" : "bg-slate-900 hover:bg-slate-800 text-white"}">
+                  ${state.emailCopied ? "Copié" : "Copier le texte"}
+                </button>
+              </div>
+              <pre class="whitespace-pre-wrap font-sans text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3.5 leading-relaxed">${esc(F.emailTemplate)}</pre>
+            </section>
+          </div>
+        `;
+      }
+
+      gv.innerHTML = tabsHtml + bodyHtml;
+    }
+
+    // INIT
+    document.addEventListener("click", e => {
+      if (state.filtersOpen && !e.target.closest("#filters-panel") && !e.target.closest("#btn-filters")) {
+        state.filtersOpen = false;
+        renderFiltersPanel();
+      }
+      if (state.legendOpen && !e.target.closest("#map-legend-pop") && !e.target.closest("[aria-label='Afficher la légende']")) {
+        state.legendOpen = false;
+        document.getElementById("map-legend-pop").classList.add("hidden");
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (state.filtersOpen) { state.filtersOpen = false; renderFiltersPanel(); }
+        else if (state.mode === "guide") setMode("explore");
+        else if (state.selectedPlaceId) closeDrawer();
+      }
+    });
+
+    const headerEl = document.querySelector("header");
+    const syncHdr = () => { if (headerEl.offsetHeight) document.documentElement.style.setProperty("--hdr", headerEl.offsetHeight + "px"); };
+    if (window.ResizeObserver) new ResizeObserver(syncHdr).observe(headerEl);
+    document.getElementById("loops-label").textContent = `${DATA.roadtrips.length} boucles auto`;
+
+    parseUrlParams();
+    renderHeaderControls();
+    renderSavedSubtabs();
+    renderMagazineSlot();
+    initMap();
+    syncOverlaysUI();
+    const urlPlace = state.selectedPlaceId;
+    updateGridAndMap();
+    if (state.mode === "guide") {
+      renderGuideView();
+    } else if (urlPlace) {
+      openPlace(urlPlace, true);
+    }
+  </script>
+</body>
+</html>

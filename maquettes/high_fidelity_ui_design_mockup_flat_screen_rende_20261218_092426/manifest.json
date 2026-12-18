@@ -1,0 +1,100 @@
+{
+  "subject": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Desktop web page layout, 1440px wide: left sidebar with filters (search, season, travel time slider \"≤ 1 h 30\", level checkboxes, country toggles DE/AT/CH, theme toggles Rando/Villes/Auto/FPV/Ski), center a 2-column grid of hiking/place cards with country badges, travel time and colored chips, right panel a stylized flat map of Lake Constance (Bodensee) with Hagnau marked as home and numbered pins matching the cards, concentric travel-time rings 30 min / 1 h / 2 h.",
+  "expanded_subject": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Desktop web page layout, 1440px wide: left sidebar with filters (search, season, travel time slider \"≤ 1 h 30\", level checkboxes, country toggles DE/AT/CH, theme toggles Rando/Villes/Auto/FPV/Ski), center a 2-column grid of hiking/place cards with country badges, travel time and colored chips, right panel a stylized flat map of Lake Constance (Bodensee) with Hagnau marked as home and numbered pins matching the cards, concentric travel-time rings 30 min / 1 h / 2 h.",
+  "effective_subject": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Desktop web page layout, 1440px wide: left sidebar with filters (search, season, travel time slider \"≤ 1 h 30\", level checkboxes, country toggles DE/AT/CH, theme toggles Rando/Villes/Auto/FPV/Ski), center a 2-column grid of hiking/place cards with country badges, travel time and colored chips, right panel a stylized flat map of Lake Constance (Bodensee) with Hagnau marked as home and numbered pins matching the cards, concentric travel-time rings 30 min / 1 h / 2 h.",
+  "category": "generic",
+  "palette": null,
+  "details": null,
+  "style": "raw",
+  "requested_views": [
+    "front",
+    "side",
+    "top"
+  ],
+  "agent_mode": false,
+  "model": "Nano Banana 3",
+  "ortho_model": "Nano Banana 3",
+  "aspect_ratio": "16:9",
+  "project_url": "https://flow.google.com/project/8422c5fc-d823-4602-8ff7-81748b626857",
+  "hero_prompt": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Desktop web page layout, 1440px wide: left sidebar with filters (search, season, travel time slider \"≤ 1 h 30\", level checkboxes, country toggles DE/AT/CH, theme toggles Rando/Villes/Auto/FPV/Ski), center a 2-column grid of hiking/place cards with country badges, travel time and colored chips, right panel a stylized flat map of Lake Constance (Bodensee) with Hagnau marked as home and numbered pins matching the cards, concentric travel-time rings 30 min / 1 h / 2 h.",
+  "hero_image": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092426/hero.png",
+  "hero_nobg_image": null,
+  "view_prompts": {},
+  "views": {},
+  "harmonized_views": {},
+  "turnaround_sheet_draft": null,
+  "turnaround_sheet": null,
+  "auto_select": {
+    "enabled": true,
+    "hero": {
+      "selected": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092426/hero_candidates/attempt_01/candidate_02.png",
+      "score": 62.56,
+      "is_duplicate": false,
+      "min_ref_diff": null,
+      "metrics": {
+        "contrast": 0.9387,
+        "sharpness": 0.493,
+        "border": 0.1453,
+        "size": 0.6625,
+        "center": 0.8501,
+        "background": 0.7891,
+        "area_ratio": 0.3499,
+        "fg_mean_diff": 85.4,
+        "border_fg_ratio": 0.0677,
+        "bg_rgb": [
+          245,
+          241,
+          232
+        ]
+      },
+      "candidates": [
+        {
+          "path": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092426/hero_candidates/attempt_01/candidate_02.png",
+          "score": 62.56,
+          "is_duplicate": false,
+          "min_ref_diff": null,
+          "rejected_reason": null,
+          "metrics": {
+            "contrast": 0.9387,
+            "sharpness": 0.493,
+            "border": 0.1453,
+            "size": 0.6625,
+            "center": 0.8501,
+            "background": 0.7891,
+            "area_ratio": 0.3499,
+            "fg_mean_diff": 85.4,
+            "border_fg_ratio": 0.0677,
+            "bg_rgb": [
+              245,
+              241,
+              232
+            ]
+          }
+        },
+        {
+          "path": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092426/hero_candidates/attempt_01/candidate_01.png",
+          "score": 61.2,
+          "is_duplicate": false,
+          "min_ref_diff": null,
+          "rejected_reason": null,
+          "metrics": {
+            "contrast": 0.8239,
+            "sharpness": 0.4056,
+            "border": 0.3504,
+            "size": 0.5589,
+            "center": 0.8534,
+            "background": 0.8564,
+            "area_ratio": 0.4421,
+            "fg_mean_diff": 76.79,
+            "border_fg_ratio": 0.0221,
+            "bg_rgb": [
+              247,
+              243,
+              237
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

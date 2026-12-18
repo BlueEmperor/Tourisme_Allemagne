@@ -1,0 +1,100 @@
+{
+  "subject": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Mobile screen \"Agenda\": month selector strip Fév Mar Avr Mai Juin Juil with \"Février 2027\" selected. A vertical timeline of events grouped by weekend, each event row with a colored category icon (mask for carnival, car, drone, ski, hiking), date block \"4–10 FÉV\", title like \"Fasnet de Constance\", place and travel time \"Konstanz · 40 min\", reliability badge \"✓ confirmé\" green or \"↻ habituel\" amber. A highlighted amber banner at top: \"À réserver tôt : Bregenzer Festspiele\".",
+  "expanded_subject": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Mobile screen \"Agenda\": month selector strip Fév Mar Avr Mai Juin Juil with \"Février 2027\" selected. A vertical timeline of events grouped by weekend, each event row with a colored category icon (mask for carnival, car, drone, ski, hiking), date block \"4–10 FÉV\", title like \"Fasnet de Constance\", place and travel time \"Konstanz · 40 min\", reliability badge \"✓ confirmé\" green or \"↻ habituel\" amber. A highlighted amber banner at top: \"À réserver tôt : Bregenzer Festspiele\".",
+  "effective_subject": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Mobile screen \"Agenda\": month selector strip Fév Mar Avr Mai Juin Juil with \"Février 2027\" selected. A vertical timeline of events grouped by weekend, each event row with a colored category icon (mask for carnival, car, drone, ski, hiking), date block \"4–10 FÉV\", title like \"Fasnet de Constance\", place and travel time \"Konstanz · 40 min\", reliability badge \"✓ confirmé\" green or \"↻ habituel\" amber. A highlighted amber banner at top: \"À réserver tôt : Bregenzer Festspiele\".",
+  "category": "generic",
+  "palette": null,
+  "details": null,
+  "style": "raw",
+  "requested_views": [
+    "front",
+    "side",
+    "top"
+  ],
+  "agent_mode": false,
+  "model": "Nano Banana 3",
+  "ortho_model": "Nano Banana 3",
+  "aspect_ratio": "9:16",
+  "project_url": "https://flow.google.com/project/8422c5fc-d823-4602-8ff7-81748b626857",
+  "hero_prompt": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Mobile screen \"Agenda\": month selector strip Fév Mar Avr Mai Juin Juil with \"Février 2027\" selected. A vertical timeline of events grouped by weekend, each event row with a colored category icon (mask for carnival, car, drone, ski, hiking), date block \"4–10 FÉV\", title like \"Fasnet de Constance\", place and travel time \"Konstanz · 40 min\", reliability badge \"✓ confirmé\" green or \"↻ habituel\" amber. A highlighted amber banner at top: \"À réserver tôt : Bregenzer Festspiele\".",
+  "hero_image": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092339/hero.png",
+  "hero_nobg_image": null,
+  "view_prompts": {},
+  "views": {},
+  "harmonized_views": {},
+  "turnaround_sheet_draft": null,
+  "turnaround_sheet": null,
+  "auto_select": {
+    "enabled": true,
+    "hero": {
+      "selected": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092339/hero_candidates/attempt_01/candidate_01.png",
+      "score": 62.64,
+      "is_duplicate": false,
+      "min_ref_diff": null,
+      "metrics": {
+        "contrast": 0.3837,
+        "sharpness": 0.4613,
+        "border": 0.8955,
+        "size": 0.6236,
+        "center": 0.8058,
+        "background": 0.8497,
+        "area_ratio": 0.4626,
+        "fg_mean_diff": 43.78,
+        "border_fg_ratio": 0.0,
+        "bg_rgb": [
+          245,
+          242,
+          232
+        ]
+      },
+      "candidates": [
+        {
+          "path": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092339/hero_candidates/attempt_01/candidate_01.png",
+          "score": 62.64,
+          "is_duplicate": false,
+          "min_ref_diff": null,
+          "rejected_reason": null,
+          "metrics": {
+            "contrast": 0.3837,
+            "sharpness": 0.4613,
+            "border": 0.8955,
+            "size": 0.6236,
+            "center": 0.8058,
+            "background": 0.8497,
+            "area_ratio": 0.4626,
+            "fg_mean_diff": 43.78,
+            "border_fg_ratio": 0.0,
+            "bg_rgb": [
+              245,
+              242,
+              232
+            ]
+          }
+        },
+        {
+          "path": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092339/hero_candidates/attempt_01/candidate_02.png",
+          "score": 56.46,
+          "is_duplicate": false,
+          "min_ref_diff": null,
+          "rejected_reason": null,
+          "metrics": {
+            "contrast": 0.3095,
+            "sharpness": 0.2835,
+            "border": 0.8652,
+            "size": 0.6107,
+            "center": 0.8186,
+            "background": 0.8399,
+            "area_ratio": 0.3885,
+            "fg_mean_diff": 38.22,
+            "border_fg_ratio": 0.0,
+            "bg_rgb": [
+              244,
+              240,
+              232
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

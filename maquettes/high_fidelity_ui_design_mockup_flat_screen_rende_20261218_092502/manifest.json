@@ -1,0 +1,100 @@
+{
+  "subject": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Mobile detail screen for one hike \"Säntis (2 502 m)\": hero photo banner of an alpine limestone summit above a lake, back arrow, country badge CH, travel time \"🚗 ~1 h 55\". Key stats row in 4 tiles: 4,6 km / ↗ 1 150 m / 3 h 30 / difficile T3 (red). Amber warning box \"Säntisbahn fermée : réouverture sans date\". Sections with icons: \"Point fort\", \"Départ & parking\", \"Meilleure période : fin juin–juillet\" shown as a 6-month bar Feb–Jul with Jun-Jul highlighted. Bottom buttons \"Itinéraire\" and \"Ajouter à mon week-end\".",
+  "expanded_subject": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Mobile detail screen for one hike \"Säntis (2 502 m)\": hero photo banner of an alpine limestone summit above a lake, back arrow, country badge CH, travel time \"🚗 ~1 h 55\". Key stats row in 4 tiles: 4,6 km / ↗ 1 150 m / 3 h 30 / difficile T3 (red). Amber warning box \"Säntisbahn fermée : réouverture sans date\". Sections with icons: \"Point fort\", \"Départ & parking\", \"Meilleure période : fin juin–juillet\" shown as a 6-month bar Feb–Jul with Jun-Jul highlighted. Bottom buttons \"Itinéraire\" and \"Ajouter à mon week-end\".",
+  "effective_subject": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Mobile detail screen for one hike \"Säntis (2 502 m)\": hero photo banner of an alpine limestone summit above a lake, back arrow, country badge CH, travel time \"🚗 ~1 h 55\". Key stats row in 4 tiles: 4,6 km / ↗ 1 150 m / 3 h 30 / difficile T3 (red). Amber warning box \"Säntisbahn fermée : réouverture sans date\". Sections with icons: \"Point fort\", \"Départ & parking\", \"Meilleure période : fin juin–juillet\" shown as a 6-month bar Feb–Jul with Jun-Jul highlighted. Bottom buttons \"Itinéraire\" and \"Ajouter à mon week-end\".",
+  "category": "generic",
+  "palette": null,
+  "details": null,
+  "style": "raw",
+  "requested_views": [
+    "front",
+    "side",
+    "top"
+  ],
+  "agent_mode": false,
+  "model": "Nano Banana 3",
+  "ortho_model": "Nano Banana 3",
+  "aspect_ratio": "9:16",
+  "project_url": "https://flow.google.com/project/8422c5fc-d823-4602-8ff7-81748b626857",
+  "hero_prompt": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Mobile detail screen for one hike \"Säntis (2 502 m)\": hero photo banner of an alpine limestone summit above a lake, back arrow, country badge CH, travel time \"🚗 ~1 h 55\". Key stats row in 4 tiles: 4,6 km / ↗ 1 150 m / 3 h 30 / difficile T3 (red). Amber warning box \"Säntisbahn fermée : réouverture sans date\". Sections with icons: \"Point fort\", \"Départ & parking\", \"Meilleure période : fin juin–juillet\" shown as a 6-month bar Feb–Jul with Jun-Jul highlighted. Bottom buttons \"Itinéraire\" and \"Ajouter à mon week-end\".",
+  "hero_image": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092502/hero.png",
+  "hero_nobg_image": null,
+  "view_prompts": {},
+  "views": {},
+  "harmonized_views": {},
+  "turnaround_sheet_draft": null,
+  "turnaround_sheet": null,
+  "auto_select": {
+    "enabled": true,
+    "hero": {
+      "selected": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092502/hero_candidates/attempt_01/candidate_01.png",
+      "score": 64.81,
+      "is_duplicate": false,
+      "min_ref_diff": null,
+      "metrics": {
+        "contrast": 1.0,
+        "sharpness": 0.6429,
+        "border": 0.2566,
+        "size": 0.5459,
+        "center": 0.6626,
+        "background": 0.7006,
+        "area_ratio": 0.427,
+        "fg_mean_diff": 90.7,
+        "border_fg_ratio": 0.043,
+        "bg_rgb": [
+          234,
+          230,
+          219
+        ]
+      },
+      "candidates": [
+        {
+          "path": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092502/hero_candidates/attempt_01/candidate_01.png",
+          "score": 64.81,
+          "is_duplicate": false,
+          "min_ref_diff": null,
+          "rejected_reason": null,
+          "metrics": {
+            "contrast": 1.0,
+            "sharpness": 0.6429,
+            "border": 0.2566,
+            "size": 0.5459,
+            "center": 0.6626,
+            "background": 0.7006,
+            "area_ratio": 0.427,
+            "fg_mean_diff": 90.7,
+            "border_fg_ratio": 0.043,
+            "bg_rgb": [
+              234,
+              230,
+              219
+            ]
+          }
+        },
+        {
+          "path": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092502/hero_candidates/attempt_01/candidate_02.png",
+          "score": 60.09,
+          "is_duplicate": false,
+          "min_ref_diff": null,
+          "rejected_reason": null,
+          "metrics": {
+            "contrast": 0.9676,
+            "sharpness": 0.636,
+            "border": 0.0,
+            "size": 0.52,
+            "center": 0.8065,
+            "background": 0.7313,
+            "area_ratio": 0.4407,
+            "fg_mean_diff": 87.57,
+            "border_fg_ratio": 0.1224,
+            "bg_rgb": [
+              244,
+              240,
+              230
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

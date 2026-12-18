@@ -1,0 +1,100 @@
+{
+  "subject": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Mobile screen \"Explorer\": top header \"Hagnau 2027\" with tabs Agenda / Randonnées / Villes / Auto / FPV / Ski / Pratique (Randonnées active). Search field \"Rechercher…\" and horizontal filter chips: \"Fév–mars\", \"≤ 45 min\", \"facile\", \"DE AT CH\". Below, a vertical list of hiking cards: each card has small country badge (DE black/yellow, AT red, CH red), car travel time \"🚗 ~20 min\", title \"Gehrenberg\" (then \"Höchsten\", \"Hohentwiel\"), one-line highlight, colored chips for level, distance \"6,8 km\", elevation \"↗ 380 m\", duration \"1 h 40\", best months; small green badge \"✓ confirmé\".",
+  "expanded_subject": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Mobile screen \"Explorer\": top header \"Hagnau 2027\" with tabs Agenda / Randonnées / Villes / Auto / FPV / Ski / Pratique (Randonnées active). Search field \"Rechercher…\" and horizontal filter chips: \"Fév–mars\", \"≤ 45 min\", \"facile\", \"DE AT CH\". Below, a vertical list of hiking cards: each card has small country badge (DE black/yellow, AT red, CH red), car travel time \"🚗 ~20 min\", title \"Gehrenberg\" (then \"Höchsten\", \"Hohentwiel\"), one-line highlight, colored chips for level, distance \"6,8 km\", elevation \"↗ 380 m\", duration \"1 h 40\", best months; small green badge \"✓ confirmé\".",
+  "effective_subject": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Mobile screen \"Explorer\": top header \"Hagnau 2027\" with tabs Agenda / Randonnées / Villes / Auto / FPV / Ski / Pratique (Randonnées active). Search field \"Rechercher…\" and horizontal filter chips: \"Fév–mars\", \"≤ 45 min\", \"facile\", \"DE AT CH\". Below, a vertical list of hiking cards: each card has small country badge (DE black/yellow, AT red, CH red), car travel time \"🚗 ~20 min\", title \"Gehrenberg\" (then \"Höchsten\", \"Hohentwiel\"), one-line highlight, colored chips for level, distance \"6,8 km\", elevation \"↗ 380 m\", duration \"1 h 40\", best months; small green badge \"✓ confirmé\".",
+  "category": "generic",
+  "palette": null,
+  "details": null,
+  "style": "raw",
+  "requested_views": [
+    "front",
+    "side",
+    "top"
+  ],
+  "agent_mode": false,
+  "model": "Nano Banana 3",
+  "ortho_model": "Nano Banana 3",
+  "aspect_ratio": "9:16",
+  "project_url": "https://flow.google.com/project/8422c5fc-d823-4602-8ff7-81748b626857",
+  "hero_prompt": "High-fidelity UI design mockup, flat screen render (no device frame, no hands, no desk). Travel guide app in FRENCH for a 6-month internship at Hagnau am Bodensee, Lake Constance, Germany (Feb-Jul 2027). Visual style: calm editorial, warm off-white paper background #f5f2ea, deep lake blue #1f6f8b accents, pine green for \"easy\", amber for warnings, serif headings (Georgia-like) with clean sans-serif body text, rounded cards, generous spacing, crisp legible text, modern and clear like a premium hiking/travel app. Mobile screen \"Explorer\": top header \"Hagnau 2027\" with tabs Agenda / Randonnées / Villes / Auto / FPV / Ski / Pratique (Randonnées active). Search field \"Rechercher…\" and horizontal filter chips: \"Fév–mars\", \"≤ 45 min\", \"facile\", \"DE AT CH\". Below, a vertical list of hiking cards: each card has small country badge (DE black/yellow, AT red, CH red), car travel time \"🚗 ~20 min\", title \"Gehrenberg\" (then \"Höchsten\", \"Hohentwiel\"), one-line highlight, colored chips for level, distance \"6,8 km\", elevation \"↗ 380 m\", duration \"1 h 40\", best months; small green badge \"✓ confirmé\".",
+  "hero_image": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092602/hero.png",
+  "hero_nobg_image": null,
+  "view_prompts": {},
+  "views": {},
+  "harmonized_views": {},
+  "turnaround_sheet_draft": null,
+  "turnaround_sheet": null,
+  "auto_select": {
+    "enabled": true,
+    "hero": {
+      "selected": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092602/hero_candidates/attempt_01/candidate_01.png",
+      "score": 80.93,
+      "is_duplicate": false,
+      "min_ref_diff": null,
+      "metrics": {
+        "contrast": 1.0,
+        "sharpness": 0.5727,
+        "border": 0.8955,
+        "size": 0.6625,
+        "center": 0.8258,
+        "background": 0.8366,
+        "area_ratio": 0.3836,
+        "fg_mean_diff": 104.68,
+        "border_fg_ratio": 0.0,
+        "bg_rgb": [
+          244,
+          240,
+          231
+        ]
+      },
+      "candidates": [
+        {
+          "path": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092602/hero_candidates/attempt_01/candidate_01.png",
+          "score": 80.93,
+          "is_duplicate": false,
+          "min_ref_diff": null,
+          "rejected_reason": null,
+          "metrics": {
+            "contrast": 1.0,
+            "sharpness": 0.5727,
+            "border": 0.8955,
+            "size": 0.6625,
+            "center": 0.8258,
+            "background": 0.8366,
+            "area_ratio": 0.3836,
+            "fg_mean_diff": 104.68,
+            "border_fg_ratio": 0.0,
+            "bg_rgb": [
+              244,
+              240,
+              231
+            ]
+          }
+        },
+        {
+          "path": "/home/blue/Desktop/Tourisme Allemagne/maquettes/high_fidelity_ui_design_mockup_flat_screen_rende_20261218_092602/hero_candidates/attempt_01/candidate_02.png",
+          "score": 66.48,
+          "is_duplicate": false,
+          "min_ref_diff": null,
+          "rejected_reason": null,
+          "metrics": {
+            "contrast": 0.6002,
+            "sharpness": 0.4394,
+            "border": 0.8955,
+            "size": 0.6236,
+            "center": 0.6986,
+            "background": 0.8431,
+            "area_ratio": 0.4451,
+            "fg_mean_diff": 60.02,
+            "border_fg_ratio": 0.0,
+            "bg_rgb": [
+              244,
+              241,
+              232
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
