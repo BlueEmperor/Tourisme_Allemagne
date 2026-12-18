@@ -619,9 +619,9 @@
             <div class="pt-2 px-0.5 space-y-0.5">
               <div class="flex items-baseline justify-between gap-2">
                 <h3 class="font-bold text-[15px] text-slate-900 group-hover:text-sky-700 transition truncate">${esc(p.title)}</h3>
-                <span class="text-xs font-medium text-slate-500 shrink-0">${[ratingHtml(p.id), esc(p.driveLabel)].filter(Boolean).join(" · ")}</span>
+                <span class="text-xs font-medium text-slate-500 shrink-0">${esc(p.driveLabel)}</span>
               </div>
-              <p class="text-xs text-slate-500 line-clamp-1">${esc(p.hook)}</p>
+              <p class="text-xs text-slate-500 line-clamp-1">${[ratingHtml(p.id), esc(p.hook)].filter(Boolean).join(" · ")}</p>
             </div>
           </article>
         `;
@@ -666,7 +666,7 @@
       const r = (window.RATINGS || {})[id];
       if (!r) return "";
       const v = r.rating.toFixed(1).replace(".", ",");
-      if (!full) return `<span class="text-amber-600" title="Note Google ${v}/5">★ ${v}</span>`;
+      if (!full) return `<span class="text-amber-600" title="Note Google ${v}/5, ${r.count} avis">★ ${v}</span> <span class="text-slate-400">(${r.count.toLocaleString("fr-FR")})</span>`;
       const n = Math.round(r.rating);
       return `<a href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="Note Google ${v} sur 5, ${r.count} avis" class="inline-flex items-center gap-1.5 mt-1 text-sm text-slate-600 hover:text-sky-700">
         <span class="text-amber-500 tracking-tight" aria-hidden="true">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>
