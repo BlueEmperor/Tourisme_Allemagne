@@ -169,7 +169,7 @@
       onlyEvening: false,
       onlyRain: false,
       onlyFreeVig: false,
-      sortBy: "tier", // tier | drive
+      sortBy: "tier", // tier | drive | rating | reviews
       filtersOpen: false,
       magOpen: false,
       itineraryOpen: false,
@@ -228,7 +228,6 @@
       if (state.onlyEvening) n++;
       if (state.onlyRain) n++;
       if (state.onlyFreeVig) n++;
-      if (state.sortBy !== "tier") n++;
       return n;
     }
 
@@ -370,14 +369,6 @@
           </div>
         </div>
 
-        <div class="space-y-1.5">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Trier par</div>
-          <select onchange="state.sortBy=this.value; renderHeaderControls(); updateGridAndMap()" class="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800">
-            <option value="tier" ${state.sortBy === "tier" ? "selected" : ""}>Incontournables d'abord</option>
-            <option value="drive" ${state.sortBy === "drive" ? "selected" : ""}>Plus proches de Hagnau</option>
-          </select>
-        </div>
-
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
           <button onclick="resetQuickFilters()" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Réinitialiser</button>
           <button onclick="state.filtersOpen=false; renderFiltersPanel()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">
@@ -417,6 +408,18 @@
           if (md !== 0) return md;
         }
         if (state.sortBy === "tier" && b.tier !== a.tier) return b.tier - a.tier;
+        if (state.sortBy === "rating" || state.sortBy === "reviews") {
+          const R = window.RATINGS || {}, ra = R[a.id], rb = R[b.id];
+          if (!ra || !rb) { if (ra || rb) return ra ? -1 : 1; }
+          else if (state.sortBy === "reviews") { if (rb.count !== ra.count) return rb.count - ra.count; }
+          else {
+            // moins de 10 avis : un 5,0 sur 1 avis ne passe pas devant un 4,8 sur 18 000
+            const few = (ra.count < 10) - (rb.count < 10);
+            if (few) return few;
+            if (rb.rating !== ra.rating) return rb.rating - ra.rating;
+            if (rb.count !== ra.count) return rb.count - ra.count;
+          }
+        }
         return a.driveMin - b.driveMin;
       });
     }
@@ -560,7 +563,16 @@
             ${state.mode === "explore" && state.month >= 0 ? `<span>· ouverts en ${M_NAME[state.month]}</span>` : ""}
             ${state.filterByBounds ? `<span class="text-sky-700 font-semibold">· dans la zone</span>` : ""}
           </div>
-          ${hasFilters ? `<button onclick="state.query=''; document.getElementById('search-input').value=''; state.filterByBounds=false; document.getElementById('chk-mapbounds').checked=false; resetQuickFilters()" class="text-sky-700 font-semibold hover:underline">Réinitialiser</button>` : ""}
+          <div class="flex items-center gap-3">
+            ${hasFilters ? `<button onclick="state.query=''; document.getElementById('search-input').value=''; state.filterByBounds=false; document.getElementById('chk-mapbounds').checked=false; resetQuickFilters()" class="text-sky-700 font-semibold hover:underline">Réinitialiser</button>` : ""}
+            <label class="inline-flex items-center gap-1.5">
+              <span>Trier par</span>
+              <select onchange="state.sortBy=this.value; renderHeaderControls(); updateGridAndMap()" class="h-8 px-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800">
+                ${[["tier", "Incontournables d'abord"], ["drive", "Plus proches de Hagnau"], ["rating", "Mieux notés (Google)"], ["reviews", "Plus d'avis Google"]]
+                  .map(([v, l]) => `<option value="${v}" ${state.sortBy === v ? "selected" : ""}>${l}</option>`).join("")}
+              </select>
+            </label>
+          </div>
         </div>
       `;
 
@@ -607,7 +619,7 @@
             <div class="pt-2 px-0.5 space-y-0.5">
               <div class="flex items-baseline justify-between gap-2">
                 <h3 class="font-bold text-[15px] text-slate-900 group-hover:text-sky-700 transition truncate">${esc(p.title)}</h3>
-                <span class="text-xs font-medium text-slate-500 shrink-0">${ratingHtml(p.id)}${esc(p.driveLabel)}</span>
+                <span class="text-xs font-medium text-slate-500 shrink-0">${[ratingHtml(p.id), esc(p.driveLabel)].filter(Boolean).join(" · ")}</span>
               </div>
               <p class="text-xs text-slate-500 line-clamp-1">${esc(p.hook)}</p>
             </div>
@@ -654,7 +666,7 @@
       const r = (window.RATINGS || {})[id];
       if (!r) return "";
       const v = r.rating.toFixed(1).replace(".", ",");
-      if (!full) return `<span class="text-amber-600" title="Note Google ${v}/5">★ ${v}</span> · `;
+      if (!full) return `<span class="text-amber-600" title="Note Google ${v}/5">★ ${v}</span>`;
       const n = Math.round(r.rating);
       return `<a href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="Note Google ${v} sur 5, ${r.count} avis" class="inline-flex items-center gap-1.5 mt-1 text-sm text-slate-600 hover:text-sky-700">
         <span class="text-amber-500 tracking-tight" aria-hidden="true">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>
