@@ -378,6 +378,29 @@
       `;
     }
 
+    // Ordre choisi dans « Trier par », commun à Explorer et Mes lieux.
+    function comparePlaces(a, b) {
+      if (state.month >= 0) {
+        const ms = v => v === "top" ? 0 : (v === "ok" ? 1 : 2);
+        const md = ms(a.months?.[state.month]) - ms(b.months?.[state.month]);
+        if (md !== 0) return md;
+      }
+      if (state.sortBy === "tier" && b.tier !== a.tier) return b.tier - a.tier;
+      if (state.sortBy === "rating" || state.sortBy === "reviews") {
+        const R = window.RATINGS || {}, ra = R[a.id], rb = R[b.id];
+        if (!ra || !rb) { if (ra || rb) return ra ? -1 : 1; }
+        else if (state.sortBy === "reviews") { if (rb.count !== ra.count) return rb.count - ra.count; }
+        else {
+          // moins de 10 avis : un 5,0 sur 1 avis ne passe pas devant un 4,8 sur 18 000
+          const few = (ra.count < 10) - (rb.count < 10);
+          if (few) return few;
+          if (rb.rating !== ra.rating) return rb.rating - ra.rating;
+          if (rb.count !== ra.count) return rb.count - ra.count;
+        }
+      }
+      return a.driveMin - b.driveMin;
+    }
+
     function getFilteredPlaces(ignoreBounds = false) {
       const bounds = (!ignoreBounds && state.filterByBounds && map) ? map.getBounds() : null;
 
@@ -387,7 +410,7 @@
           if (!ids.includes(p.id)) return false;
           if (bounds && (p.lat == null || !bounds.contains([p.lat, p.lng]))) return false;
           return true;
-        });
+        }).sort(comparePlaces);
       }
 
       const q = norm(state.query.trim());
@@ -401,27 +424,7 @@
         if (q && !norm(p.title + " " + p.hook + " " + (p.tip || p.text) + " " + p.country).includes(q)) return false;
         if (bounds && (p.lat == null || !bounds.contains([p.lat, p.lng]))) return false;
         return true;
-      }).sort((a, b) => {
-        if (state.month >= 0) {
-          const ms = v => v === "top" ? 0 : (v === "ok" ? 1 : 2);
-          const md = ms(a.months?.[state.month]) - ms(b.months?.[state.month]);
-          if (md !== 0) return md;
-        }
-        if (state.sortBy === "tier" && b.tier !== a.tier) return b.tier - a.tier;
-        if (state.sortBy === "rating" || state.sortBy === "reviews") {
-          const R = window.RATINGS || {}, ra = R[a.id], rb = R[b.id];
-          if (!ra || !rb) { if (ra || rb) return ra ? -1 : 1; }
-          else if (state.sortBy === "reviews") { if (rb.count !== ra.count) return rb.count - ra.count; }
-          else {
-            // moins de 10 avis : un 5,0 sur 1 avis ne passe pas devant un 4,8 sur 18 000
-            const few = (ra.count < 10) - (rb.count < 10);
-            if (few) return few;
-            if (rb.rating !== ra.rating) return rb.rating - ra.rating;
-            if (rb.count !== ra.count) return rb.count - ra.count;
-          }
-        }
-        return a.driveMin - b.driveMin;
-      });
+      }).sort(comparePlaces);
     }
 
     function renderSavedSubtabs() {
