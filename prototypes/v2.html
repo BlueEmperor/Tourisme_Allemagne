@@ -737,8 +737,8 @@
                 ${p.vignetteType !== "free" ? ` · <button onclick="openGuideTab('voiture')" class="text-sky-700 underline font-semibold">règles vignette</button>` : ""}
                 ${p.ferry ? ` · <button onclick="openGuideTab('transports')" class="text-sky-700 underline font-semibold">horaires ferry</button>` : ""}
               </div>
-              <a href="https://www.google.com/maps?q=${p.lat ?? encodeURIComponent(p.title)}${p.lat != null ? "," + p.lng : ""}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shrink-0">
-                GPS ↗
+              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.title)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shrink-0">
+                Google Maps ↗
               </a>
             </div>
             ${p.cat === "ski" ? `<button onclick="openGuideTab('montagne')" class="text-xs font-semibold text-sky-700 hover:underline">Voir le comparatif forfaits ski & secours →</button>` : ""}
