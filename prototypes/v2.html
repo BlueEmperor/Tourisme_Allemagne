@@ -9,6 +9,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="data.js"></script>
   <script src="fiches.js"></script>
+  <script src="ratings.js"></script>
   <style>
     :root { --hdr: 56px; }
     html { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -606,7 +607,7 @@
             <div class="pt-2 px-0.5 space-y-0.5">
               <div class="flex items-baseline justify-between gap-2">
                 <h3 class="font-bold text-[15px] text-slate-900 group-hover:text-sky-700 transition truncate">${esc(p.title)}</h3>
-                <span class="text-xs font-medium text-slate-500 shrink-0">${esc(p.driveLabel)}</span>
+                <span class="text-xs font-medium text-slate-500 shrink-0">${ratingHtml(p.id)}${esc(p.driveLabel)}</span>
               </div>
               <p class="text-xs text-slate-500 line-clamp-1">${esc(p.hook)}</p>
             </div>
@@ -646,6 +647,18 @@
     function showListMode() {
       document.getElementById("list-view").classList.remove("hidden");
       document.getElementById("drawer-view").classList.add("hidden");
+    }
+
+    // Note Google relevée une fois par scripts/fetch_ratings.py (absente si pas de fiche Google).
+    function ratingHtml(id, full) {
+      const r = (window.RATINGS || {})[id];
+      if (!r) return "";
+      const v = r.rating.toFixed(1).replace(".", ",");
+      if (!full) return `<span class="text-amber-600" title="Note Google ${v}/5">★ ${v}</span> · `;
+      const n = Math.round(r.rating);
+      return `<a href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="Note Google ${v} sur 5, ${r.count} avis" class="inline-flex items-center gap-1.5 mt-1 text-sm text-slate-600 hover:text-sky-700">
+        <span class="text-amber-500 tracking-tight" aria-hidden="true">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>
+        <span class="font-semibold text-slate-900">${v}</span><span>· ${r.count.toLocaleString("fr-FR")} avis Google · relevé ${esc(r.date)}</span></a>`;
     }
 
     function renderDrawer(id) {
@@ -693,6 +706,7 @@
           <div>
             <div class="text-xs font-medium text-slate-500">${esc(catLabel)} · ${p.metrics ? p.metrics.map(esc).join(" · ") + " · " + esc(p.status) : esc(p.country)}</div>
             <h2 class="text-2xl font-extrabold text-slate-900 mt-1">${esc(p.title)}</h2>
+            ${ratingHtml(p.id, true)}
             ${p.html ? "" : `<p class="text-sm text-slate-700 mt-2 leading-relaxed">${esc(p.hook)}</p>`}
           </div>
 
